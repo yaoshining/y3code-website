@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight, Laptop, RadioTower, Smartphone, Tv } from '@lucide/astro';
+import stageZh from '../assets/stage-zh.jpg';
+import stageEn from '../assets/stage-en.jpg';
+import { labels, links, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+---
+<section id="connect" aria-labelledby="connect-title">
+  <div class="scene">
+    <Image src={en ? stageEn : stageZh} widths={[660, 920, 1200, 1440, 1920, 2240]} sizes="(max-width: 760px) min(160.5vw, 1060px), min(100vw, 1920px)" quality={90} format="webp"
+      alt={en ? 'The same search task on a laptop, a phone awaiting approval and a MateTV showing agent progress.'
+        : '同一个搜索任务在三块屏幕上同步：电脑编写代码，手机等待审批，MateTV 显示进度。'} />
+  </div>
+  <div class="connect-copy">
+    <div class="kicker row"><RadioTower size="1.15em"/>Y3 Connect <span>{labels[lang].preview}</span></div>
+    <h2 id="connect-title">{en ? 'Switch screens.' : '换个屏幕，'}<br/>{en ? 'Keep coding.' : '接着写代码'}</h2>
+    <p class="body-copy desktop">
+      {en ? 'Run agents on your computer. Approve requests on your phone and track each agent on MateTV. Host your own gateway on your domain.'
+        : '让 Agent 在电脑上写代码。用手机审批请求，在 MateTV 上查看进度。自建网关后，还能用同一个域名连接多台开发机。'}
+    </p>
+    <p class="body-copy mobile">
+      {en ? 'Run agents on your computer. Approve requests on your phone and track progress on MateTV.'
+        : '在电脑上运行 Agent，用手机审批请求，在 MateTV 上查看进度。'}
+    </p>
+    <a class="pill" href={links.connect}>{en ? 'Explore Y3 Connect' : '了解 Y3 Connect'}<ArrowRight/></a>
+  </div>
+  <div class="devices row">
+    <a class="text-link inline" href="#download"><Laptop/>{en ? 'Desktop' : '桌面端'}</a>
+    <a class="text-link inline" href={links.remote}><Smartphone/>{en ? 'Mobile' : '移动端'}</a>
+    <a class="text-link inline" href={links.mateTV}><Tv/>MateTV</a>
+  </div>
+</section>
+
+<style>
+  #connect {
+    isolation: isolate; position: relative; overflow: clip;
+    width: min(100%, 1920px); margin-inline: auto;
+    min-height: clamp(610px, 61.4vw, 1178px); padding: min(11.7vw, 225px) 0 min(8vw, 154px) 6.56%;
+    padding-left: max(6.56%, (100% - 1670px) / 2);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .scene { position: absolute; z-index: -1; inset: -1.4% 0 0; mask-image: linear-gradient(transparent, black 18% 89%, transparent); }
+  .scene img { width: 100%; height: 100%; object-fit: fill; }
+  .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#090816a0,transparent 48%); }
+  .connect-copy { width: 34.5%; }
+  .kicker { color: var(--cyan); letter-spacing: -.02em; gap: .54em; font-weight: 600; font-size: clamp(16px, 1.32vw, 22px); }
+  .kicker span {
+    background: #9d89ff22; padding: .31em .85em; border: 1px solid #bba0ff3e;
+    color: var(--lilac); font-size: .69em; letter-spacing: 0; font-weight: 500; border-radius: 6px;
+  }
+  h2 {
+    margin: .31em 0 .4em -.05em; line-height: 1.16; font-size: min(5.44vw, 100px); font-weight: 630;
+    letter-spacing: -.052em; white-space: nowrap;
+  }
+  :lang(en) h2 { font-size: min(4.38vw, 85px); font-weight: 660; letter-spacing: -.062em; margin: .49em 0 .55em -.035em; }
+  .body-copy { color: #ddd8f1; font-size: clamp(16px, 1.31vw, 23px); }
+  :lang(en) .body-copy { font-size: clamp(16px, 1.25vw, 22px); line-height: 1.77; }
+  .pill { margin-top: clamp(28px, 2.47vw, 44px); background: #d1c2ff; min-height: clamp(48px, 3.62vw, 61px); gap: .9em; }
+  .devices { font-size: clamp(14px, 1.125vw, 19px); gap: min(3.6vw, 58px); color: var(--copy); }
+  .devices :global(svg) { width: 1.3em; height: 1.3em; stroke-width: 1.75; }
+  .devices .text-link { font-weight: 450; }
+  @media (min-width: 1921px) {
+    #connect { padding-left: 125px; }
+    .scene { mask-image: linear-gradient(transparent,black 18% 89%,transparent),linear-gradient(90deg,transparent,black 10% 94%,transparent); mask-composite: intersect; }
+  }
+  @media (min-width: 761px) and (max-width: 990px) {
+    #connect { padding: 74px 0 55px 4%; }
+    .scene { inset: 50% -1% auto; translate: 0 -50%; aspect-ratio: 1.6; }
+    .scene img { object-fit: contain; }
+    .connect-copy { width: 35%; }
+    h2 { font-size: 5.9vw; }
+    :lang(en) h2 { font-size: 4.65vw; }
+    .body-copy, :lang(en) .body-copy { line-height: 1.55; }
+    .devices { gap: 2vw; }
+  }
+  @media (max-width: 760px) {
+    #connect { padding: 47px 0 21px; min-height: 0; background: radial-gradient(ellipse at 58% 27%, #6058e622, transparent 48%); }
+    .connect-copy { width: var(--body-width); margin-inline: auto; }
+    .kicker { font-size: 15px; }
+    .kicker span { font-size: 11px; }
+    h2, :lang(en) h2 { font-size: clamp(35px, 11.8vw, 57px); line-height: 1.13; margin-block: .4em .36em; }
+    :lang(en) h2 { font-size: clamp(33px, 10.65vw, 54px); line-height: 1.2; }
+    .body-copy, :lang(en) .body-copy { font-size: clamp(15px, 4.1vw, 17px); line-height: 1.6; display: block; }
+    :lang(en) .body-copy { font-size: clamp(14px, 3.75vw, 16.5px); letter-spacing: -.012em; }
+    .pill { background: none; color: var(--lilac); padding: 0; min-height: 40px; margin-top: 0; gap: .46em; box-shadow: none !important; }
+    .scene {
+      position: relative; inset: auto; width: min(160.5%, 1060px); aspect-ratio: 1.6;
+      margin-top: -53px; left: 50%; translate: -65.7% 0; mask-image: linear-gradient(transparent,black 18% 88%,transparent);
+    }
+    .scene::after { display: none; }
+    .connect-copy { position: relative; }
+    .scene { order: 1; }
+    .devices {
+      order: 2; margin: max(-60px,-8vw) auto 0; color: var(--copy);
+      justify-content: space-between; width: var(--body-width); font-size: clamp(13px, 3.6vw, 16px);
+    }
+  }
+</style>

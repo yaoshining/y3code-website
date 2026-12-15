@@ -1,0 +1,181 @@
+import { expect, test as base } from '@playwright/test';
+
+const test = base.extend({
+  page: async ({ page, baseURL }, use) => {
+    const errors: string[] = [];
+    // Do not depend on GitHub availability, artifact lifetime or local rate limits.
+    await page.route('https://api.github.com/**', route => route.abort());
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      if (response.status() >= 400 && response.url().startsWith(baseURL!)) errors.push(response.url());
+    });
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+
+test('语言切换、当前语言状态和回访偏好', async ({ page }) => {
+  await page.goto('/');
+  const language = page.locator('.locale summary');
+  await language.click();
+  await expect(page.locator('.locale-panel [aria-current]')).toHaveText('简体中文');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.locale-panel')).toBeHidden();
+  await language.click();
+  await page.locator('.locale [data-lang=en]').click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/en\/$/);
+  await language.click();
+  await page.locator('.locale [data-lang=zh-CN]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+});
+
+test('工作台切换 Agent、会话、变更和终端', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '查看 Claude Code 示例' }).click();
+  await expect(page.locator('[data-current-name]')).toHaveText('补充搜索测试');
+  await expect(page.locator('.review')).toContainText('search.test.ts');
+  await page.getByRole('button', { name: '审查路由变更' }).click();
+  await expect(page.locator('[data-current-agent]')).toHaveText('Codex');
+  await page.getByRole('button', { name: '终端' }).click();
+  await expect(page.locator('.output:visible')).toContainText('vp test run routes');
+  await page.getByRole('button', { name: '更改' }).click();
+  await expect(page.locator('.patch:visible')).toContainText('routes.ts');
+  await page.getByRole('button', { name: '重构侧边栏' }).click();
+  await expect(page.locator('[data-current-agent]')).toHaveText('Codey');
+});
+
+test('选择系统与架构、下载指向 Y3 或源码、Esc 返回焦点', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+    Object.defineProperty(navigator, 'userAgentData', { value: {
+      getHighEntropyValues: async () => ({ architecture: 'arm', bitness: '64' }),
+    } });
+  });
+  await page.goto('/');
+  const button = page.locator('.primary');
+  await expect(button).toHaveAccessibleName('下载 Windows 版');
+  await button.click();
+  const picker = page.locator('#picker');
+  await expect(picker).toBeVisible();
+  await expect(picker.locator('.platform.current h3')).toContainText('Windows');
+  await expect(picker.locator('.package')).toHaveCount(6);
+  await expect(picker.locator('.recommended')).toHaveAttribute('data-target', 'windows-arm64');
+  for (const link of await picker.locator('.package').all()) {
+    const href = (await link.getAttribute('href'))!;
+    expect(href).toMatch(/^https:\/\/github.com\/yaoshining\/y3code(?:\/actions\/runs\/\d+\/artifacts\/\d+|#run-from-source|\/releases\/download\/.*)$/);
+  }
+  await page.keyboard.press('Escape');
+  await expect(picker).toBeHidden();
+  await expect(button).toBeFocused();
+  await page.locator('.actions a[href="#download"].text-link').click();
+  await expect(page).toHaveURL(/#download$/);
+});
+
+test('过期包回退到源码，刷新后只显示真实存在的正式版文件', async ({ page }) => {
+  await page.route('https://api.github.com/repos/yaoshining/y3code/releases?*', route =>
+    route.fulfill({ json: [{
+      tag_name: 'v1.0.0', draft: false, prerelease: false,
+      assets: [{ name: 'Y3-Code-x64.exe', state: 'uploaded', size: 1024 }],
+    }] }));
+  await page.route('/', async route => {
+    const response = await route.fetch();
+    const expired = {
+      checked: 0,
+      files: { 'mac-arm64': { url: 'https://example.invalid/expired', expires: 1 } },
+    };
+    const body = (await response.text()).replace(/data-catalog="[^"]+"/,
+      'data-catalog="' + JSON.stringify(expired).replaceAll('"', '&quot;') + '"');
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/');
+  await expect(page.locator('#download [data-target="mac-arm64"]')).toHaveAttribute('href', /#run-from-source$/);
+  await page.locator('.primary').click();
+  for (const scope of ['#download', '#picker']) {
+    const container = page.locator(scope);
+    await expect(container.locator('[data-notice]')).toContainText('正式版 · v1.0.0');
+    await expect(container.locator('[data-available="no"]')).toHaveCount(5);
+    await expect(container.locator('[data-available="yes"]')).toHaveAttribute(
+      'href', 'https://github.com/yaoshining/y3code/releases/download/v1.0.0/Y3-Code-x64.exe');
+  }
+});
+
+test('减少动态效果时禁用工作台动画，正常模式下滚动到比较区不遮挡文字', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.loader:visible')).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await expect(page.locator('.loader:visible')).not.toHaveCSS('animation-name', 'none');
+  await page.locator('nav.wide a[href="#compare"]').click();
+  await expect(page.locator('#compare-title')).toBeInViewport();
+  await expect(page.locator('#compare-title')).toHaveCSS('opacity', '1');
+});
+
+test('移动端菜单、捐赠预留、Codey 无链接以及跨区块切换语言', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('#menu');
+  await page.getByRole('button', { name: '打开菜单' }).click();
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('.codey-site')).toContainText('即将上线');
+  await expect(page.locator('.codey-site a')).toHaveCount(0);
+  await menu.locator('[data-dialog="donate"]').click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#donate')).toBeVisible();
+  await expect(page.locator('#donate .pill')).toBeDisabled();
+  await page.locator('#donate [data-close]').click();
+  await page.getByRole('button', { name: '打开菜单' }).click();
+  await menu.getByText('Y3 Connect').click();
+  await expect(page.locator('#connect-title')).toBeInViewport();
+  await page.locator('footer [data-lang]').click();
+  await expect(page).toHaveURL(/\/en\/#support$/);
+  await expect(page.locator('#support-title')).toBeInViewport();
+  await page.locator('.back').click();
+  await page.locator('.switcher [data-agent=codex]').click();
+  await expect(page.locator('.reply.mobile:visible')).toContainText('redirect');
+});
+
+for (const locale of ['/', '/en/']) {
+  test('安装指南和语言互链：' + locale, async ({ page }) => {
+    await page.goto(locale);
+    await page.locator('#download .guide').click();
+    await expect(page.locator('article pre')).toContainText('vp run dev:desktop');
+    await page.locator('header [data-lang]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale === '/' ? 'en' : 'zh-CN');
+    await page.locator('a.pill').click();
+    await expect(page.locator('#download-title')).toBeInViewport();
+  });
+
+  test('跨尺寸检查标题、图层和横向溢出：' + locale, async ({ page }) => {
+    await page.goto(locale);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 390, 430, 600, 760, 768, 861, 900, 961, 1024, 1151, 1200, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const issues = await page.evaluate(() => {
+        const overflow = [...document.querySelectorAll<HTMLElement>(
+          'html, .masthead, .work-shell, .thread, .sidebar, .review, .status, .line, .platform, .package, .feature, .sample, .actions, .devices, .guides, .extras, .bar, .composer-tools, .event, .kicker, footer',
+        )].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2).map(el => el.className || el.tagName);
+        for (const el of document.querySelectorAll<HTMLElement>('h1, h2, h3')) {
+          if (el.clientHeight > 2.2 * parseFloat(getComputedStyle(el).lineHeight)) overflow.push(el.textContent!);
+        }
+        return overflow;
+      });
+      expect(issues, String(width)).toEqual([]);
+    }
+  });
+}
+
+test('关闭 JavaScript 时保留正文、源码和双语链接', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  await page.goto('/');
+  await expect(page.locator('#intro')).toContainText('并肩写代码');
+  await page.locator('.primary').click();
+  await expect(page).toHaveURL(/#download$/);
+  await expect(page.locator('#download a[href$="#run-from-source"]').last()).toBeVisible();
+  await page.locator('summary').click();
+  await page.locator('.locale a[lang=en]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.close();
+});

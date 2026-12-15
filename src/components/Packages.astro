@@ -1,0 +1,40 @@
+---
+import { ArrowDownToLine, ArrowUpRight, BookOpen, Download, SquareTerminal } from '@lucide/astro';
+import { platforms, type Catalog } from '../lib/downloads';
+import { labels, links, home, type Lang } from '../lib/site';
+import BrandIcon from './BrandIcon.astro';
+
+interface Props { lang: Lang; catalog: Catalog; compact?: boolean }
+const { lang, catalog, compact = false } = Astro.props;
+const t = labels[lang];
+const count = Object.keys(catalog.files).length;
+const Icon = compact ? Download : ArrowDownToLine;
+---
+<p class="body-copy message" aria-live="polite" data-notice>
+  {catalog.version ? t.stable + ' · ' + catalog.version : count ? t.development : t.unavailable}
+  {count > 0 && count < 6 && ' ' + t.partial}
+</p>
+<div class="platforms">
+  {platforms.map(({ name, ext, icon, builds }) =>
+    <div class="platform" data-platform={icon}>
+      <h3 class="row"><BrandIcon name={icon}/>{name}<code>.{ext}</code></h3>
+      <div class="targets">
+        {builds.map(({ id, label }) =>
+          <a class="package row" data-target={id} href={catalog.files[id]?.url ?? links.source}
+            target="_blank" rel="noopener noreferrer" data-available={catalog.files[id] ? 'yes' : 'no'}>
+            <span class="sr-only">{name} </span>{label}
+            <Icon size="1.2em" />
+            <span class="fallback">{lang === 'en' ? 'Source' : '源码'}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  )}
+</div>
+<div class="guides row">
+  <a class="guide inline text-link" href={home(lang) + 'install/'}>
+    {compact ? <>{lang === 'en' ? 'Installation guide' : '查看安装指南'} <ArrowUpRight size="1.16em"/></> :
+      <><BookOpen size="1.2em"/>{t.install}</>}
+  </a>
+  <a class="inline text-link" href={links.source}><SquareTerminal size="1.2em"/>{t.run}</a>
+</div>

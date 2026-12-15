@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.edgeone/
+.env*
+!.env.example
+*.log
+.DS_Store
+.taste-skill/
+playwright-report/
+test-results/

@@ -1,0 +1,170 @@
+---
+import {
+  ArrowUp, AudioLines, ChartNoAxesColumn, ChevronDown, ChevronRight, Command, Ellipsis, FileDiff,
+  Folder, FolderOpen, GitBranch, LoaderCircle, Mic, PanelLeft, PanelRight, Plus, Search, Settings,
+  ShieldCheck, SquarePen, Terminal, Zap,
+} from '@lucide/astro';
+import { agents, examples } from '../lib/demo';
+import { base, type Lang } from '../lib/site';
+import Usage from './Usage.astro';
+import '../styles/workspace.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const threads = examples(lang);
+const tabs = en ? ['Changes', 'Terminal'] : ['更改', '终端'];
+const tools = [
+  [SquarePen, en ? 'New thread' : '新建会话', 'N'],
+  [Search, en ? 'Search' : '搜索', 'K'],
+  [ChartNoAxesColumn, en ? 'Usage' : '用量', ''],
+] as const;
+const brand = (name: string) => base + 'brand/' + name + '.svg';
+function syntax(token: string) {
+  if (/^(return|export|const|function|if)$/.test(token)) return 'keyword';
+  if (/^(Project|string|".*")$/.test(token)) return 'type';
+  if (/^\w+$/.test(token)) return 'fn';
+}
+---
+<div id="workspace" data-ui role="group" aria-label={en ? 'Interactive workspace example' : '工作台交互示例'}>
+  <div class="work-frame">
+    <div class="work-shell">
+      <div class="sidebar">
+        <div class="traffic row"><i></i><i></i><i></i><PanelLeft /></div>
+        {tools.map(([Icon, title, key]) =>
+          <div class="tool row"><Icon/>{title}{key && <small class="row"><Command/>{key}</small>}</div>
+        )}
+        <div class="projects row">{en ? 'Projects' : '项目'}<Plus/></div>
+        <div class="folder row"><ChevronDown/><FolderOpen/>orbit-app<Ellipsis/></div>
+        <div class="thread-list">
+          {threads.map((item, i) =>
+            <button type="button" class="row" data-thread={i} aria-pressed={i === 0}
+              data-name={item.name} data-provider={item.agent} data-added={item.added + 8} data-removed={item.removed + 2}>
+              <span class="avatar"><img width="19" height="19" alt="" class={'agent-icon ' + item.agent} src={brand(item.agent)} /></span>
+              {item.name}
+              {i < 2 ? <i class="live"></i> : <small>{i === 2 ? (en ? '8m' : '8 分钟') : (en ? '1d' : '昨天')}</small>}
+            </button>
+          )}
+        </div>
+        <div class="folder row"><ChevronRight/><Folder/>design-system<Ellipsis/></div>
+        <div class="tool settings row"><Settings/>{en ? 'Settings' : '设置'}<small class="row"><Command/>,</small></div>
+      </div>
+      <div class="thread">
+        <div class="bar row">
+          <PanelLeft class="compact-icon" />
+          <strong data-current-name>{threads[0].name}</strong>
+          <span class="branch inline"><GitBranch/>feat/search</span>
+          <Terminal class="shell-icon"/><Ellipsis class="more"/>
+          <div class="switcher">
+            {threads.slice(0, 3).map(({ agent }, i) =>
+              <button type="button" data-agent={agent} aria-label={agents[agent]} aria-pressed={i === 0}>
+                <img class={'agent-icon ' + agent} width="20" height="20" src={brand(agent)} alt="" />
+              </button>
+            )}
+          </div>
+        </div>
+        <div class="messages" aria-live="polite">
+          {threads.map((item, i) =>
+            <div class="conversation" hidden={i !== 0} data-example={i}>
+              <div class="prompt"><span class="desktop">{item.question}</span><span class="mobile">{item.short}</span></div>
+              <div class="response-name row">
+                <img width="24" height="24" class={'agent-icon ' + item.agent} src={brand(item.agent)} alt="" />
+                <strong>{agents[item.agent]}</strong>
+                <span>{en ? 'Just now' : '刚刚'}</span>
+              </div>
+              <p class="reply desktop">{item.response}</p>
+              <p class="reply mobile">{item.compact}</p>
+              <div class="events">
+                {[item.file, item.second].map((file, j) =>
+                  <div class="event row">
+                    <FileDiff/>{en ? 'Edited' : '编辑'} <code>{file}</code>
+                    <b class="added">+{j ? 8 : item.added}</b><b class="removed">−{j ? 2 : item.removed}</b>
+                  </div>
+                )}
+                <div class="event row"><Terminal/>{en ? 'Ran' : '运行'}<code>{item.command}</code></div>
+              </div>
+              <div class="status row">
+                <LoaderCircle class="loader"/>{item.status}
+                <div class="progress"><span></span></div>2/3<ChevronDown class="more"/>
+                <span class="inline rate"><AudioLines/>≈ {item.speed} tok/s</span>
+              </div>
+            </div>
+          )}
+        </div>
+        <div class="composer">
+          <span>{en ? 'Follow up, or type / for commands' : '继续对话，输入 / 查看命令'}</span>
+          <div class="composer-tools row">
+            <Plus/>
+            <span class="inline">
+              <img data-current-icon width="20" height="20" class="agent-icon codey" src={brand('codey')} alt="" />
+              <span data-current-agent>Codey</span><ChevronDown/>
+            </span>
+            <span class="inline desktop"><Zap/>{en ? 'High' : '高'}<ChevronDown/></span>
+            <span class="inline mode"><ShieldCheck/>{en ? 'Auto' : '自动'}<ChevronDown/></span>
+            <Mic/>
+            <span class="send"><ArrowUp/></span>
+          </div>
+        </div>
+      </div>
+      <div class="review">
+        <div class="bar row">
+          {tabs.map((tab, i) => <button class="inline" data-review={i} aria-pressed={!i}>{!i && <GitBranch/>}{tab}</button>)}
+          <span class="stats inline"><b data-add class="added">+20</b><b data-remove class="removed">−6</b></span>
+          <PanelRight/>
+        </div>
+        {threads.map((item, i) =>
+          <div data-example={i} hidden={i !== 0}>
+            <div class="patch">
+              <div class="file row"><ChevronDown/><b>TS</b>{item.file}<span class="added">+{item.added}</span><span class="removed">−{item.removed}</span></div>
+              <div class="code-block">
+                {item.patch.map((line, n) =>
+                  <code class:list={['line', { plus: line.startsWith('+'), minus: line.startsWith('-') }]}>
+                    <span class="line-no">{14 + n - (line.startsWith('-') ? 0 : item.patch.slice(0,n).filter(s => s.startsWith('-')).length)}</span>
+                    <span class="sign">{line[0]}</span>
+                    <span>{line.slice(1).split(/(\b(?:return|export|const|function|if|Project|string)\b|\b\w+(?=\()|"[^"]*")/g).map(token =>
+                      <span class={syntax(token)}>{token}</span>)}</span>
+                  </code>
+                )}
+              </div>
+              <div class="file row"><ChevronRight/><b>TS</b>{item.second}<span class="added">+8</span><span class="removed">−2</span></div>
+            </div>
+            <div class="output"><code>orbit-app <span class="added">❯</span> {item.command}<br/><br/><span class="added">✓</span> {item.file}<br/><br/>{item.tests} {en ? 'tests passed' : '项测试通过'}</code></div>
+          </div>
+        )}
+        <Usage lang={lang}/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const work = document.getElementById('workspace')!;
+  const controls = document.querySelectorAll<HTMLButtonElement>('[data-thread], [data-agent]');
+  const items = [...work.querySelectorAll<HTMLButtonElement>('[data-thread]')];
+  for (const button of controls) {
+    button.addEventListener('click', () => {
+      const item = button.hasAttribute('data-thread') ? button :
+        items.find(entry => entry.dataset.provider === button.dataset.agent);
+      if (!item) return;
+      const { thread, provider, name, added, removed } = item.dataset;
+      const conversation = work.querySelector<HTMLElement>(`.conversation[data-example="${thread}"]`)!;
+      const icon = conversation.querySelector('img')!;
+      const currentIcon = work.querySelector<HTMLImageElement>('[data-current-icon]')!;
+      currentIcon.src = icon.src;
+      currentIcon.className = icon.className;
+      work.querySelector('[data-current-agent]')!.textContent = conversation.querySelector('strong')!.textContent;
+      work.querySelector('[data-current-name]')!.textContent = name!;
+      work.querySelector('[data-add]')!.textContent = '+' + added;
+      work.querySelector('[data-remove]')!.textContent = '−' + removed;
+      work.querySelectorAll<HTMLElement>('[data-example]').forEach(p => { p.hidden = p.dataset.example !== thread; });
+      controls.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.agent === provider || b === item)));
+    });
+  }
+  const tabs = work.querySelectorAll<HTMLButtonElement>('[data-review]');
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      work.classList.toggle('terminal-open', tab.dataset.review === '1');
+      tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+    });
+  }
+</script>

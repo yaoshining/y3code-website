@@ -1,0 +1,70 @@
+---
+import { ArrowUp, Globe, Heart } from '@lucide/astro';
+import { home, labels, links, type Lang } from '../lib/site';
+import Brand from './Brand.astro';
+import CodeySite from './CodeySite.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = labels[lang];
+const next = lang === 'en' ? 'zh-CN' : 'en';
+---
+<footer class="wrapper">
+  <div class="foot-links">
+    <div class="row identity">
+      <Brand/>
+      <a href={home(next)} class="mobile inline text-link" data-lang={next} lang={next}>
+        <Globe size={18}/>{next === 'en' ? 'EN' : '中文'}
+      </a>
+    </div>
+    <nav class="row" aria-label={lang === 'en' ? 'Resources' : '相关资源'}>
+      <a class="nav-link" href={links.docs}>{t.docs}</a>
+      <a class="nav-link" href={links.issues}>{t.issues}</a>
+      <a class="nav-link" href={links.privacy}>{t.privacy}</a>
+      <a class="nav-link" href={links.github}>GitHub</a>
+    </nav>
+    <div class="row extras">
+      <CodeySite lang={lang}/>
+      <a class="inline sponsor" data-dialog="donate" href="#support"><Heart size="1.2em"/>{t.sponsor}</a>
+    </div>
+  </div>
+  <div class="row fine-print">
+    <p>{t.fork}</p>
+    <a href={links.license} class="text-link inline">MIT License</a>
+    <a class="back" href="#hero" aria-label={t.top}><ArrowUp size={20}/></a>
+  </div>
+</footer>
+
+<style>
+  footer { color: var(--copy); font-size: clamp(14px, 1.07vw, 17px); }
+  .foot-links {
+    display: grid; grid-template-columns: 24% 32% 36%; align-items: center; justify-content: space-between;
+    border-top: 1px solid #baaddd36; padding: clamp(38px, 3.35vw, 54px) 0; font-weight: 500;
+  }
+  .identity { color: var(--ink); }
+  nav, .extras, .identity { justify-content: space-between; }
+  .nav-link { padding: 14px 0; }
+  .sponsor { border-radius: 40px; background: #f0a2d60d; border: 1px solid #f5a6d54f; color: var(--pink); padding: 0 1.24em; min-height: 2.95em; font-size: .95em; }
+  .fine-print { border-top: 1px solid #baaddd26; padding: 32px 0 65px; gap: 35px; font-size: .92em; }
+  .fine-print p { margin-right: auto; color: var(--muted); line-height: 1.7; }
+  .text-link { flex-shrink: 0; }
+  .back { flex: none; width: 40px; height: 40px; color: var(--ink); border: 1px solid #c5bbbb3f; background: #ffffff08; border-radius: 50%; display: grid; place-items: center; }
+  .sponsor:hover, .back:hover { background: #f0a2d621; }
+  @media (max-width: 1040px) {
+    .foot-links { grid-template-columns: auto 32% 41%; }
+    .sponsor { padding-inline: .9em; }
+  }
+  @media (max-width: 960px) {
+    .foot-links { grid-template-columns: auto 55%; row-gap: 15px; }
+    .extras { grid-column: 2; }
+  }
+  @media (max-width: 760px) {
+    .foot-links { grid-template-columns: 100%; padding: 31px 0 32px; gap: 21px; }
+    .extras { grid-column: auto; }
+    .identity .text-link { padding-right: 10px; }
+    .fine-print { padding: 19px 0 30px; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .fine-print p { width: 100%; }
+    .sponsor { min-height: 44px; padding-inline: 1.05em; }
+  }
+  @media (max-width: 365px) { .sponsor { font-size: 12px; padding-inline: .6em; } }
+</style>

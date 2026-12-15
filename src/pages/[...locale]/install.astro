@@ -1,0 +1,52 @@
+---
+import { getEntry, render } from 'astro:content';
+import { ArrowDownToLine, Globe } from '@lucide/astro';
+import Brand from '../../components/Brand.astro';
+import Page from '../../layouts/Page.astro';
+import { home, labels, type Lang } from '../../lib/site';
+
+export function getStaticPaths() {
+  return [
+    { params: { locale: undefined }, props: { lang: 'zh-CN' } },
+    { params: { locale: 'en' }, props: { lang: 'en' } },
+  ];
+}
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const next = lang === 'en' ? 'zh-CN' : 'en';
+const entry = await getEntry('install', lang === 'en' ? 'en' : 'zh');
+if (!entry) throw new Error('Missing installer guide: ' + lang);
+const { Content } = await render(entry);
+---
+<Page lang={lang} path="install/" title={entry.data.title + ' · Y3 Code'} description={entry.data.description}>
+  <header class="row wrapper">
+    <Brand href={home(lang)}/>
+    <a href={home(next) + 'install/'} data-lang={next} lang={next} class="text-link inline">
+      <Globe size={18}/>{next === 'en' ? 'English' : '简体中文'}
+    </a>
+  </header>
+  <main>
+    <h1 class="section-title">{entry.data.title}</h1>
+    <a class="pill" href={home(lang) + '#download'}><ArrowDownToLine/>{labels[lang].get}</a>
+    <article class="body-copy"><Content/></article>
+  </main>
+</Page>
+<script>
+  import '../../scripts/navigation';
+</script>
+<style>
+  header { justify-content: space-between; height: clamp(78px, 8vw, 115px); }
+  main { max-width: min(var(--body-width), 790px); margin: clamp(28px, 5vw, 84px) auto 120px; }
+  h1 { margin-bottom: .58em; }
+  .pill { font-size: 16px; min-height: 48px; }
+  article { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.83; overflow-wrap: anywhere; }
+  article :global(h2) { font-size: 1.6em; letter-spacing: -.035em; margin: 2em 0 .6em; color: var(--ink); }
+  article :global(a) { color: var(--lilac); text-decoration: underline; text-underline-offset: .18em; }
+  article :global(a:hover) { color: white; }
+  article :global(li) { margin-block: .85em; }
+  article :global(ul) { list-style: disc; padding-left: 1.4em; }
+  article :global(pre) { padding: 1.25em; border-radius: 15px; overflow-x: auto; }
+  article :global(code) { font-size: .9em; color: var(--ink); }
+  article :global(p + p) { margin-top: 1.4em; }
+</style>

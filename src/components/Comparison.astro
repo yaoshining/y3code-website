@@ -1,0 +1,137 @@
+---
+import { ArrowUpRight, AudioLines, FolderGit2, GitBranch, MonitorSmartphone, Tv } from '@lucide/astro';
+import { base, links, type Lang } from '../lib/site';
+import CodeySite from './CodeySite.astro';
+import Usage from './Usage.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const features = [
+  {
+    title: en ? 'Native Codey support' : 'Codey 原生集成', href: links.codeyGuide,
+    description: en ? 'Use your own models in Codey. Track its usage separately from Pi.' : '选择自己的模型，单独配置 Codey。查看用量时，可以和 Pi 分开统计。',
+  },
+  {
+    title: en ? 'Worktree manager' : 'Worktree 管理中心', icon: GitBranch, href: links.worktree,
+    description: en ? 'Review disk usage and changes across environments. Remove worktrees without losing branches or commits.'
+      : '跨环境查看磁盘占用，清理前检查本地改动。移除工作树时保留分支和提交记录。',
+  },
+  {
+    title: en ? 'Live usage meters' : '实时用量仪表', icon: AudioLines, href: links.usage,
+    description: en ? 'See estimated generation speed, context usage and remaining quota in the thread.'
+      : '在会话里查看生成速度估算值、上下文占用和剩余额度。',
+  },
+  {
+    title: en ? 'HarmonyOS tools' : 'HarmonyOS 调试', icon: MonitorSmartphone, href: links.harmony,
+    description: en ? 'Install HAPs, read logs and preview HarmonyOS devices in 2D or 3D on your Mac.'
+      : '在本地 Mac 上安装 HAP、查看日志，切换 2D 和 3D 设备预览。',
+  },
+];
+---
+<section id="compare" aria-labelledby="compare-title">
+  <div class="wrapper">
+    <div class="about">
+      <h2 class="section-title" id="compare-title">{en ? 'What Y3 Code adds' : 'Y3 Code 多了什么？'}</h2>
+      <p class="body-copy">{en
+        ? 'Y3 Code is an independent, open-source fork of T3 Code. Both support parallel agents, Git worktrees and GitHub reviews.'
+        : 'Y3 Code 是 T3 Code 的独立开源分支。两者都支持多 Agent 并行开发、Git 工作树和 GitHub 代码审查。'}</p>
+    </div>
+    <ul>
+      {features.map(({ title, description, icon: Icon, href }, i) =>
+        <li class="feature">
+          <h3>
+            <a class="inline" href={href}>
+              {Icon ? <Icon size="1.5em" stroke-width="1.7"/> : <img src={base + 'brand/codey.svg'} alt="" width="42" height="42"/>}
+              {title}
+              <ArrowUpRight class="out" size={24}/>
+            </a>
+          </h3>
+          <p>{description}</p>
+          <div class="sample" data-ui>
+            {i === 0 && <CodeySite lang={lang} />}
+            {i === 1 && <div class="storage">
+              <span class="inline desktop"><FolderGit2 size="1.25em"/>orbit-app</span>
+              <span>3.8 GB</span>
+              <div class="disk"><i></i><i></i></div>
+            </div>}
+            {i === 2 && <>
+              <div class="desktop"><Usage lang={lang}/></div>
+              <div class="speed mobile row"><i></i>≈ 48.6 tok/s</div>
+            </>}
+            {i === 3 && <div class="tv row"><Tv size="1.8em" stroke-width="1.6"/>MateTV<i></i>
+              <span class="view row"><span>2D</span><span>3D</span></span>
+            </div>}
+          </div>
+        </li>
+      )}
+    </ul>
+  </div>
+</section>
+
+<style>
+  #compare {
+    background: radial-gradient(ellipse 35% 47% at 22% 38%,#522aa01a, transparent);
+    padding-top: clamp(68px, 6.3vw, 102px); padding-bottom: clamp(50px, 5vw, 80px);
+  }
+  .about { display: grid; grid-template-columns: 51% 49%; align-items: center; margin-bottom: clamp(44px, 4.2vw, 68px); }
+  .about p { font-size: clamp(16px, 1.17vw, 19px); }
+  ul { border-top: 1px solid #e3d9ff36; }
+  .feature {
+    position: relative; display: grid; align-items: center; grid-template-columns: 31% 40.5% 22.65% 1fr;
+    min-height: clamp(134px, 9.57vw, 153px); padding-block: 20px; border-bottom: 1px solid var(--divider);
+  }
+  h3 { font-size: clamp(19px, 1.63vw, 26px); letter-spacing: -.038em; font-weight: 600; }
+  h3 a { gap: .83em; }
+  h3 a:hover, h3 a:hover :global(.out) { color: var(--lilac); }
+  h3 a::before { content:''; position: absolute; inset: 0 31% 0 0; }
+  h3 img { width: 1.6em; height: auto; }
+  .feature:nth-child(2) h3 :global(svg:first-child) { color: var(--lilac); }
+  .feature:nth-child(3) h3 :global(svg:first-child) { color: var(--cyan); }
+  .feature:nth-child(4) h3 :global(svg:first-child) { color: var(--pink); }
+  .feature :global(.out) { position: absolute; right: .55em; color: var(--muted); width: 1em; height: 1em; }
+  .feature p { color: #cdc5df; font-size: clamp(15.5px, 1.18vw, 19px); line-height: 1.72; padding-right: 13%; text-wrap: pretty; }
+  .sample { font-size: clamp(14px, 1vw, 16px); color: var(--copy); font-weight: 500; }
+  .feature:first-child .sample { color: var(--ink); }
+  .storage { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; row-gap: 1.12em; }
+  .storage :global(svg) { color: var(--lilac); }
+  .disk { width: 100%; height: .63em; background: #392d51; display: flex; gap: 1.6%; border-radius: .4em; }
+  .disk i { width: 48%; border-radius: inherit; background: linear-gradient(90deg, #e9a1d9, #b097ff); transform-origin: left; }
+  .disk i + i { width: 20%; background: #81d8f5; }
+  .tv { gap: .75em; }
+  .tv :global(svg) { color: #b7a7d4; }
+  .tv i { width: 7px; height: 7px; background: var(--ready); border-radius: 50%; box-shadow: 0 0 9px #5deeba90; }
+  .view { margin-left: auto; background: #241c32; border-radius: .69em; padding: 3px; border: 1px solid #cfaaff30; }
+  .view span { text-align: center; width: 3.8em; padding-block: .5em; color: #c9bada; font-size: .86em; }
+  .view span + span { border-radius: .55em; background: #554078; color: var(--ink); }
+  @media (max-width: 1040px) {
+    .feature { grid-template-columns: 29% 40% 26% 5%; }
+    .feature p { padding-right: 8%; }
+    h3 { font-size: 18px; }
+    h3 a { gap: .54em; }
+    .feature :global(.out) { right: 0; }
+    .sample { font-size: 13px; }
+    .view span { width: 3.2em; }
+    .tv { gap: .45em; }
+  }
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; gap: 14px; margin-bottom: 28px; }
+    .about p { font-size: 16px; max-width: 65ch; line-height: 1.6; }
+    #compare { padding: 54px 0 36px; }
+    .feature {
+      display: flex; flex-direction: column; align-items: start;
+      padding: 23px 0 18px; gap: 7px; min-height: 168px;
+    }
+    h3 { font-size: 20px; }
+    .feature p { padding: 0 0 3px; max-width: 65ch; font-size: 16px; line-height: 1.56; }
+    h3 a::before { inset: 0 0 57px; }
+    .sample { width: 100%; margin-top: auto; min-height: 35px; display: flex; align-items: center; }
+    .sample .desktop { display: none; }
+    .storage { width: 100%; justify-content: start; gap: 14px; }
+    .disk { order: -1; width: 47%; height: 7px; }
+    .speed { display: flex; gap: 15px; color: var(--cyan); width: 100%; }
+    .speed i { width: 44%; height: 13px; background: linear-gradient(90deg,var(--ready) 80%,#4b405e 80%); mask-image: repeating-linear-gradient(90deg,black 0 3.2%, transparent 3.2% 5%); }
+    .tv { gap: .78em; font-size: 14px; }
+    .view { margin-left: 15px; }
+    .view span { width: 3.7em; padding-block: .31em; }
+  }
+</style>

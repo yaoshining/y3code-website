@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowUpRight, Heart, X } from '@lucide/astro';
+import heart from '../assets/heart.png';
+import halo from '../assets/halo.jpg';
+import { labels, links, type Lang } from '../lib/site';
+import BrandIcon from './BrandIcon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = labels[lang];
+const en = lang === 'en';
+---
+<section id="support" aria-labelledby="support-title">
+  <div class="wrapper">
+    <div class="art" aria-hidden="true">
+      <Image class="halo" src={halo} widths={[720, 1152, 1680]} sizes="(max-width: 760px) max(155vw, 600px), min(108vw, 1680px)" format="webp" alt="" quality={82}/>
+      <Image class="heart" src={heart} widths={[260, 380, 450, 600, 860]} sizes="(max-width: 760px) min(59vw, 260px), min(27vw, 427px)" format="webp" alt="" quality={93}/>
+    </div>
+    <div class="support-copy">
+      <h2 class="section-title" id="support-title">{t.support}</h2>
+      <p class="body-copy">
+        {en ? 'If Y3 Code helps you build, consider a donation to support ongoing development and maintenance.'
+          : <>如果 Y3 Code 帮到了你，欢迎捐赠，支持项目持续开发和维护。<br class="desktop"/><span class="desktop">你也可以在 GitHub 上提交问题或贡献代码。</span></>}
+      </p>
+      <div class="row actions">
+        <button class="pill" type="button" data-dialog="donate" aria-haspopup="dialog">
+          <Heart/>{t.donate}
+        </button>
+        <a class="inline text-link" href={links.github}><BrandIcon name="github"/>{t.contribute}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="donate" aria-labelledby="donate-title">
+  <button class="close" data-close aria-label={t.close}><X size={18}/></button>
+  <Image src={heart} width={380} quality={93} alt="" format="webp"/>
+  <h2 id="donate-title">{t.support}</h2>
+  <p>
+    {en ? <>Your donation helps us maintain Y3 Code<br/>and build new features. Thank you!</>
+        : <>你的捐赠将用于 Y3 Code 的开发和维护。<br/>谢谢你支持这个开源项目。</>}
+  </p>
+  {links.donate
+    ? <a class="pill" href={links.donate} target="_blank" rel="noopener noreferrer">
+        {en ? 'Continue to donate' : '前往捐赠页'}<ArrowUpRight />
+      </a>
+    : <button class="pill" type="button" disabled>{en ? 'Donations coming soon' : '捐赠通道即将开放'}</button>}
+  <a class="text-link link-accent inline" href={links.github}>
+    {en ? 'Contribute on GitHub' : '在 GitHub 上参与贡献'}
+  </a>
+</dialog>
+
+<style>
+  #support { isolation: isolate; position: relative; overflow: clip; }
+  .wrapper { position: relative; display: grid; align-items: center; min-height: clamp(400px, 34.18vw, 547px); }
+  .art {
+    position: absolute; inset: 0; z-index: -1; display: flex; align-items: center; justify-content: flex-end;
+    background: radial-gradient(ellipse 29% 50% at 77% 51%,#dd59fc4c,transparent);
+  }
+  .halo {
+    position: absolute; width: 130%; max-width: none; height: 125%; z-index: -1; object-fit: cover; left: -15%;
+    opacity: .65; mask-image: linear-gradient(transparent 10%,black 37% 66%,transparent 90%),linear-gradient(90deg,transparent 28%,black 88%,transparent 100%); mask-composite: intersect;
+  }
+  .heart { margin-right: 4.9%; width: 32.25%; height: auto; }
+  .support-copy { width: 58%; margin: -2% 0 0 .55%; }
+  .body-copy { margin-top: 1.16em; max-width: 33em; }
+  .actions { gap: 1.95em; margin-top: 2.15em; font-size: clamp(17px, 1.22vw, 19.5px); }
+  .pill { background: var(--pearl); }
+  .actions .pill { padding: 0 1.62em; }
+  .actions :global(svg) { width: 1.2em; height: 1.2em; }
+  dialog {
+    width: 508px; padding: 25px 48px 29px; text-align: center;
+    background: radial-gradient(ellipse 54% 28% at 50% 21%, #bb51ff3b, transparent), var(--popover);
+  }
+  dialog img { width: 164px; height: auto; margin-inline: auto; }
+  dialog h2 { font-size: 34px; letter-spacing: -.044em; margin: 12px 0 15px; font-weight: 650; }
+  dialog p { font-size: 17px; line-height: 1.67; color: var(--copy); }
+  dialog .pill { width: 100%; font-size: 17px; min-height: 55px; margin: 28px auto 10px; }
+  dialog .pill:disabled { opacity: .76; }
+  @media (max-width: 760px) {
+    .wrapper { display: block; padding: 0 0 81px; text-align: center; }
+    .art { position: relative; justify-content: center; width: 100%; height: clamp(234px, 67vw, 295px); background-image: radial-gradient(ellipse 68% 50% at 50% 50%, #d34bee3d, transparent); }
+    .heart { margin: 0 0 0 2%; width: min(59vw, 260px); }
+    .halo { width: max(155vw,600px); left: 50%; transform: translateX(-50%); mask-image: linear-gradient(transparent 8%,black 37% 60%,transparent); }
+    .support-copy { margin: .5em auto 0; width: 100%; }
+    .actions { justify-content: center; gap: 1.45em; font-size: clamp(14px, 4.1vw, 17px); margin-top: 1.83em; }
+    .body-copy { text-wrap: balance; margin: 1em auto 0; }
+    dialog { width: 346px; padding: 20px 15px 21px; }
+    dialog img { width: 124px; }
+    dialog h2 { font-size: 26px; margin: 3px 0 9px; }
+    dialog p { font-size: clamp(13px, 3.65vw, 15px); }
+    dialog .pill { font-size: 15px; min-height: 49px; margin: 22px 0 5px; max-width: 294px; }
+    dialog .text-link { font-size: 14px; }
+  }
+</style>

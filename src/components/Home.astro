@@ -1,0 +1,31 @@
+---
+import Page from '../layouts/Page.astro';
+import Hero from './Hero.astro';
+import Connect from './Connect.astro';
+import Comparison from './Comparison.astro';
+import Downloads from './Downloads.astro';
+import Support from './Support.astro';
+import Footer from './Footer.astro';
+import { labels, type Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Page lang={lang}>
+  <a class="skip" href="#intro">{labels[lang].skip}</a>
+  <main>
+    <Hero lang={lang}/>
+    <Connect lang={lang}/>
+    <Comparison lang={lang}/>
+    <Downloads lang={lang}/>
+    <Support lang={lang}/>
+  </main>
+  <Footer lang={lang}/>
+</Page>
+
+<script>
+  import '../scripts/navigation';
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    import('../scripts/motion');
+  }
+</script>

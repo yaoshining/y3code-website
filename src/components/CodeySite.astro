@@ -1,0 +1,19 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { base, labels, links, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const t = labels[Astro.props.lang];
+---
+<span class="codey-site inline">
+  <img class="agent-icon codey" width="28" height="28" alt="" src={base + 'brand/codey.svg'} />
+  {links.codey
+    ? <a class="inline text-link" href={links.codey}>{t.codey} <ArrowUpRight size={16}/></a>
+    : <>{t.codey} <span class="tag">{t.soon}</span></>}
+</span>
+
+<style>
+  .codey-site { font-size: clamp(14px, 1.07vw, 17px); white-space: nowrap; gap: .55em; font-weight: 500; }
+  .tag { font-size: .78em; background: #c6a8ff1a; padding: .28em .7em; color: #d1bdee; border-radius: .5em; border: 1px solid #cfb5ff1d; }
+  .agent-icon { width: 1.65em; height: 1.65em; }
+  @media (max-width: 370px) { .codey-site { font-size: 12px; gap: .32em; } }
+</style>

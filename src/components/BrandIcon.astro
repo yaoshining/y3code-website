@@ -1,0 +1,6 @@
+---
+import { base } from '../lib/site';
+interface Props { name: 'apple' | 'windows' | 'linux' | 'github' }
+const { name } = Astro.props;
+---
+<span class="brand-icon" aria-hidden="true" style={{ '--icon': 'url("' + base + 'brand/' + name + '.svg")' }}></span>

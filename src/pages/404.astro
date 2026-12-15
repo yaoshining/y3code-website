@@ -1,0 +1,27 @@
+---
+import { base, home } from '../lib/site';
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex"/>
+    <link rel="icon" type="image/svg+xml" href={base + 'brand/y3.svg'}/>
+    <title>404 · Y3 Code</title>
+  </head>
+  <body>
+    <main>
+      <img width="72" height="72" src={base + 'brand/y3.svg'} alt="Y3 Code"/>
+      <h1>404 · 页面不存在</h1>
+      <p lang="en" class="body-copy">Page not found</p>
+      <nav class="row"><a class="pill" href={home('zh-CN') + '#hero'}>返回首页</a><a class="text-link" lang="en" href={home('en')}>English home</a></nav>
+    </main>
+  </body>
+</html>
+<style>
+  main { display: grid; gap: 18px; place-content: center; justify-items: center; min-height: 90svh; }
+  h1 { font-size: clamp(26px,5vw,58px); letter-spacing: -.04em; }
+  nav { gap: 24px; margin-top: 24px; }
+</style>

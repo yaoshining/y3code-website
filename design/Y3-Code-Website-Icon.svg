@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Y3 Code 官网</title>
+  <defs>
+    <linearGradient id="night" x1="0.35" y1="0" x2="0.62" y2="1">
+      <stop stop-color="#ff5082"/>
+      <stop offset=".28" stop-color="#b02be4"/>
+      <stop offset=".62" stop-color="#5215bc"/>
+      <stop offset=".82" stop-color="#6129ee"/>
+      <stop offset="1" stop-color="#46c3ff"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx=".16" cy=".18" r=".71">
+      <stop stop-color="#ffa597"/>
+      <stop offset=".25" stop-color="#ff297d"/>
+      <stop offset=".56" stop-color="#ff37bc" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f124e1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="depth" cx=".47" cy=".52" r=".487">
+      <stop stop-color="#330184"/>
+      <stop offset=".48" stop-color="#35008e" stop-opacity=".78"/>
+      <stop offset=".83" stop-color="#460783" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#2d037d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ice" cx=".84" cy=".88" r=".44">
+      <stop stop-color="#baffff"/>
+      <stop offset=".23" stop-color="#20e6ff"/>
+      <stop offset=".45" stop-color="#199fff" stop-opacity=".82"/>
+      <stop offset=".72" stop-color="#633bff" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#8a21ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shell">
+      <stop offset=".77" stop-color="#3d0cc7" stop-opacity="0"/>
+      <stop offset=".9" stop-color="#3f027d" stop-opacity=".07"/>
+      <stop offset=".965" stop-color="#2c006b" stop-opacity=".21"/>
+      <stop offset=".988" stop-color="#7515d7" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#d3c3ff" stop-opacity=".54"/>
+    </radialGradient>
+    <linearGradient id="rim" x1=".1" y1=".15" x2=".91" y2=".82">
+      <stop stop-color="#fff2f9"/>
+      <stop offset=".28" stop-color="#ff98ec" stop-opacity=".54"/>
+      <stop offset=".62" stop-color="#9917ff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#a2fcff"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2="1" y2=".3">
+      <stop stop-color="#ff77c9" stop-opacity=".1"/>
+      <stop offset=".25" stop-color="#ff77d9"/>
+      <stop offset=".56" stop-color="#fff7ff"/>
+      <stop offset=".84" stop-color="#a2f5ff"/>
+      <stop offset="1" stop-color="#e0feff"/>
+    </linearGradient>
+    <radialGradient id="fade">
+      <stop offset=".38"/>
+      <stop offset=".67" stop-color="#363636"/>
+      <stop offset=".9" stop-color="#dedede"/>
+      <stop offset="1" stop-color="white"/>
+    </radialGradient>
+    <mask id="edge"><circle cx="256" cy="256" r="252" fill="url(#fade)"/></mask>
+    <linearGradient id="type" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".76" stop-color="#fffaff"/>
+      <stop offset="1" stop-color="#efe5ff"/>
+    </linearGradient>
+    <radialGradient id="node">
+      <stop stop-color="white"/>
+      <stop offset=".15" stop-color="#fff4ff" stop-opacity=".7"/>
+      <stop offset=".45" stop-color="#ffd0fd" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ff93f4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1=".29" y1=".08" x2=".41" y2=".44">
+      <stop stop-color="white" stop-opacity=".66"/>
+      <stop offset=".45" stop-color="#ffdbf0" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#ffccf2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="reflection" x1=".92" y1=".76" x2=".45" y2=".36">
+      <stop stop-color="#a5fdff" stop-opacity=".77"/>
+      <stop offset=".55" stop-color="#91a3ff" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#cb86ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop offset=".76" stop-color="#5716af" stop-opacity="0"/>
+      <stop offset=".92" stop-color="#33007b" stop-opacity=".13"/>
+      <stop offset=".98" stop-color="#ffaef9" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#c889ff" stop-opacity=".15"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-25%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.5"/></filter>
+    <!-- 字标沿用 public/brand/y3.svg 的原始轮廓。 -->
+    <path id="y3" d="M16 34H29.821L38 48.313L46.179 34H60L44 62V94H32V62ZM66 34H109V46L101.6 58.5H103C108.4 58.5 112 66.6 112 76.6C112 87.5 103.8 94.8 91.8 94.8C81.2 94.8 72.3 91.6 66 86L73.4 76.4C78.8 80.5 84.1 82.5 89 82.5H92C97.1 82.5 100 80.15 100 76.25C100 71.9 97.1 68.5 92 68.5H81.5V66.3L93.5 46H66Z"/>
+    <clipPath id="globe"><circle cx="256" cy="256" r="252"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="252" fill="url(#night)"/>
+  <circle cx="256" cy="256" r="252" fill="url(#dawn)"/>
+  <circle cx="256" cy="256" r="252" fill="url(#ice)"/>
+  <circle cx="256" cy="256" r="252" fill="url(#depth)"/>
+  <g clip-path="url(#globe)">
+    <!-- 球面经纬网与高亮纬线 -->
+    <g mask="url(#edge)">
+      <g transform="rotate(-18 256 256)" fill="none" stroke="white" stroke-width="6.1" opacity="0.65">
+        <path d="M470.947 124.463A252 240.416 148.535 0 0 41.053 387.537"/>
+        <path d="M319.142 12.039A252 172.119 104.511 0 0 192.858 499.961"/>
+        <path d="M266.322 4.211A252 38.078 92.347 0 0 245.678 507.789"/>
+        <path d="M223.053 6.163A252 110.507 82.487 0 1 288.947 505.837"/>
+        <path d="M141.874 31.324A252 216.883 63.071 0 1 370.126 480.676"/>
+        <path d="M144.391 30.063A126 32.611 0 1 0 367.609 30.063"/>
+        <path d="M40.389 125.555A218.238 56.484 0 1 0 471.611 125.555"/>
+        <path d="M4 256A252 65.222 0 0 0 508 256"/>
+        <path id="orbit" d="M40.389 386.445A218.238 56.484 0 0 0 471.611 386.445"/>
+        <path d="M144.391 481.937A126 32.611 0 0 0 367.609 481.937"/>
+      </g>
+    </g>
+    <circle cx="256" cy="256" r="252" fill="url(#shell)"/>
+    <use xlink:href="#orbit" fill="none" stroke="url(#silk)" stroke-width="9.5" opacity=".9" transform="rotate(-18 256 256)"/>
+    <path fill="url(#gloss)" d="M14 267C6 154 99 11 252 11C371 11 444 89 476 151C390 30 241 21 143 85C70 132 29 190 14 267Z"/>
+    <path fill="url(#reflection)" d="M499 235C509 390 379 512 238 501C152 494 88 450 52 391C120 470 242 497 366 433C468 380 486 321 499 235Z"/>
+    <circle cx="256" cy="256" r="251" fill="url(#aura)"/>
+    <circle cx="411.25" cy="104.55" r="55.65" fill="url(#node)"/>
+    <circle cx="411.25" cy="104.55" r="10.5" fill="white"/>
+    <circle cx="100.78" cy="354.93" r="35.775" fill="url(#node)"/>
+    <circle cx="100.78" cy="354.93" r="6.75" fill="white"/>
+  </g>
+  <circle cx="256" cy="256" r="250" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <g transform="translate(256 251) scale(3.88) translate(-64 -64.4)">
+    <use xlink:href="#y3" y="1.7" fill="#1b004a" opacity=".5" filter="url(#shadow)"/>
+    <use xlink:href="#y3" y=".65" fill="#d7b4ff"/>
+    <use xlink:href="#y3" fill="url(#type)" stroke="white" stroke-width=".6"/>
+  </g>
+</svg>

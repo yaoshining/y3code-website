@@ -1,0 +1,31 @@
+---
+import { labels, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const t = labels[Astro.props.lang];
+---
+<div class="usage">
+  {[t.usage, t.quota].map((name, i) =>
+    <div class="metric">
+      <span>{name}</span>
+      <span class="led" aria-hidden="true"><span style={{ width: i ? '80%' : '35%' }}></span></span>
+      <span>{i ? '80%' : '35%'}</span>
+    </div>
+  )}
+</div>
+
+<style>
+  .usage { color: var(--copy); }
+  .metric { display: grid; grid-template-columns: 30% 50% 20%; align-items: center; }
+  .metric + .metric { margin-top: .95em; }
+  .metric > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .led {
+    height: .88em; background-color: #4b405e; display: block;
+    mask-image: repeating-linear-gradient(90deg, black 0 3.25%, transparent 3.25% 5%);
+  }
+  .led span { display: block; height: 100%; background: #c39aff; transform-origin: left; }
+  .metric + .metric .led span { background: #75ebdd; }
+  @media (prefers-reduced-motion: no-preference) {
+    .led span { animation: light .9s var(--ease) both; }
+    @keyframes light { from { transform: scaleX(.1); } }
+  }
+</style>

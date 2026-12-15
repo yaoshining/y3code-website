@@ -1,0 +1,146 @@
+---
+import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, Download, GitFork, Globe, Heart, Menu, PanelsTopLeft, RadioTower, X } from '@lucide/astro';
+import { home, labels, links, type Lang } from '../lib/site';
+import Brand from './Brand.astro';
+import BrandIcon from './BrandIcon.astro';
+import CodeySite from './CodeySite.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = labels[lang];
+const en = lang === 'en';
+const next = en ? 'zh-CN' : 'en';
+const items = [
+  { title: t.work, href: '#hero', icon: PanelsTopLeft },
+  { title: 'Y3 Connect', href: '#connect', icon: RadioTower },
+  { title: t.compare, href: '#compare', icon: GitFork },
+  { title: t.download, href: '#download', icon: Download },
+  { title: t.docs, href: links.docs, icon: BookOpen },
+];
+---
+<header class="masthead row">
+  <Brand />
+  <nav class="wide row" aria-label={t.nav}>
+    {items.map(({ title, href }) => <a class="nav-link" href={href}>{title}</a>)}
+  </nav>
+  <div class="wide controls row">
+    <details class="locale">
+      <summary class="row nav-link" aria-label={t.language}>
+        <Globe size="1.15em" />{en ? 'English' : '简体中文'}<ChevronDown size=".9em"/>
+      </summary>
+      <div class="locale-panel">
+        {(['zh-CN', 'en'] as const).map(locale =>
+          <a class="row" href={home(locale)} lang={locale} data-lang={locale} aria-current={lang === locale ? 'page' : undefined}>
+            {locale === 'en' ? 'English' : '简体中文'}
+            {lang === locale && <Check size={20}/>}
+          </a>
+        )}
+      </div>
+    </details>
+    <a href="#support" data-dialog="donate" class="inline text-link"><Heart class="pink" size="1.18em" />{t.sponsor}</a>
+    <a href={links.github} class="inline text-link"><BrandIcon name="github" />GitHub<ArrowUpRight size="1em"/></a>
+  </div>
+  <div class="compact row">
+    <a href="#support" data-dialog="donate" aria-label={t.sponsor} class="pink"><Heart size={20} /></a>
+    <a href={home(next)} class="inline" data-lang={next} lang={next}><Globe size={18}/>{en ? '中文' : 'EN'}</a>
+    <button type="button" data-dialog="menu" aria-label={t.menu} aria-haspopup="dialog"><Menu size={24}/></button>
+  </div>
+</header>
+
+<dialog id="menu" aria-label={t.nav}>
+  <div class="menu-head row">
+    <Brand />
+    <button data-close aria-label={t.close}><X size={24}/></button>
+  </div>
+  <nav aria-label={t.nav}>
+    {items.map(({ title, icon: Icon, href }) =>
+      <a class="menu-row row" href={href}>
+        <Icon size={20} />
+        {en && href === '#compare' ? 'Compare with T3' : title}
+        {href.startsWith('#') ? <ChevronRight size={18}/> : <ArrowUpRight size={18}/>}
+      </a>
+    )}
+    <a href="#support" class="menu-row row" data-dialog="donate">
+      <Heart size={20} class="pink"/>{t.sponsor}<ChevronRight size={18}/>
+    </a>
+  </nav>
+  <div class="menu-extras row">
+    <CodeySite lang={lang} />
+    <a href={home(next)} class="inline text-link" data-lang={next} lang={next}>
+      <Globe size={18}/>{en ? '简体中文' : 'English'}
+    </a>
+  </div>
+  <a href={links.github} class="menu-github row"><BrandIcon name="github"/>GitHub<ArrowUpRight size={17}/></a>
+</dialog>
+
+<style>
+  .masthead {
+    width: min(89%, 1424px); height: clamp(80px, 6.75vw, 108px); margin-inline: auto;
+    position: relative; z-index: 5; justify-content: space-between; font-size: clamp(14px, 1.08vw, 17.5px);
+    white-space: nowrap; font-weight: 500;
+  }
+  .masthead nav { gap: clamp(18px, 2.65vw, 43px); color: #e3deef; margin-left: 3%; }
+  .nav-link { padding-block: 13px; }
+  .controls { gap: clamp(20px, 2.75vw, 44px); }
+  .controls .text-link { font-weight: 500; }
+  .compact { display: none; }
+  .locale { position: relative; }
+  summary { list-style: none; gap: .42em; }
+  summary::-webkit-details-marker { display: none; }
+  .locale[open] summary :global(svg:last-child) { transform: rotate(180deg); }
+  .locale-panel {
+    position: absolute; right: -22px; top: calc(100% + 6px); width: 12em; padding: .5em;
+    border-radius: 1em; background: var(--popover); border: 1px solid #d7baff45; box-shadow: 0 26px 72px #06031087;
+    transform-origin: right top;
+  }
+  .locale-panel a { padding: 0 .9em; border-radius: .55em; justify-content: space-between; min-height: 2.9em; }
+  .locale-panel a:hover { background: #ffffff0a; }
+  .locale-panel a[aria-current] { font-weight: 600; background: #b990fc28; }
+  .locale-panel :global(svg) { color: var(--lilac); }
+  #menu {
+    margin: 0 auto auto; padding: 0 max(22px, env(safe-area-inset-right)) 26px; width: 100%; max-width: none;
+    background: linear-gradient(#141122, #130f20, #19142b); border: none; border-radius: 0;
+    border-bottom: 1px solid var(--divider); max-height: 100dvh;
+  }
+  #menu > * { max-width: 530px; margin-inline: auto; }
+  .menu-head { height: 86px; justify-content: space-between; padding-bottom: 10px; }
+  .menu-head button, .compact > * { min-width: 44px; height: 44px; display: flex; justify-content: center; align-items: center; }
+  .menu-head button { margin-right: -9px; }
+  .menu-row { font-weight: 550; gap: 15px; font-size: 17px; height: 58px; border-top: 1px solid #e2caff19; }
+  .menu-row :global(svg:first-child:not(.pink)) { color: var(--lilac); }
+  .menu-row :global(svg:last-child) { color: var(--muted); margin-left: auto; }
+  .menu-extras { border-top: 1px solid #e2caff19; min-height: 69px; justify-content: space-between; font-size: 15px; color: var(--copy); }
+  .menu-github { height: 50px; background: #d1b7ff12; border: 1px solid #dfbdfc2d; justify-content: center; gap: .6em; border-radius: 30px; font-weight: 550; }
+  @media (max-width: 1100px) { .masthead { width: 93%; } .masthead nav { margin-left: 0; gap: 1.5vw; } .controls { gap: 1.7vw; } }
+  @media (max-width: 960px) {
+    .wide { display: none; }
+    .masthead { width: 100%; padding: 0 calc(max(20px, 5%) - 8px) 0 max(20px, 5%); height: 76px; }
+    .compact { display: flex; gap: clamp(4px, 4vw, 22px); }
+  }
+  @media (max-width: 360px) {
+    .compact { gap: 4px; }
+    .masthead { padding-inline: 4.5% calc(4.5% - 8px); }
+    .menu-extras { font-size: 13px; }
+  }
+</style>
+
+<script>
+  const locale = document.querySelector<HTMLDetailsElement>('details.locale')!;
+  function dismiss() { locale.removeAttribute('open'); }
+  document.addEventListener('click', event => {
+    if (!locale.contains(event.target as Node)) dismiss();
+  });
+  locale.addEventListener('focusout', e => {
+    if (e.relatedTarget instanceof Node && !locale.contains(e.relatedTarget)) dismiss();
+  });
+  locale.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      dismiss();
+      locale.querySelector('summary')!.focus();
+    }
+  });
+  matchMedia('(min-width: 961px)').addEventListener('change', () => {
+    dismiss();
+    document.querySelector<HTMLDialogElement>('#menu')!.close();
+  });
+</script>

@@ -1,0 +1,149 @@
+---
+import { getImage } from 'astro:assets';
+import { ArrowDownToLine, ChevronDown, Download } from '@lucide/astro';
+import silk from '../assets/silk.jpg';
+import sky from '../assets/mobile-sky.jpg';
+import { base, labels, links, type Lang } from '../lib/site';
+import { agents } from '../lib/demo';
+import Header from './Header.astro';
+import Workspace from './Workspace.astro';
+import BrandIcon from './BrandIcon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = labels[lang];
+const en = lang === 'en';
+const [desktop, mobile] = await Promise.all([
+  getImage({ src: silk, widths: [1280, 1920, 2400], format: 'webp', quality: 88 }),
+  getImage({ src: sky, widths: [480, 740, 868], format: 'webp', quality: 88 }),
+]);
+---
+<section id="hero" aria-labelledby="intro">
+  <div class="sky" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 760px)" srcset={mobile.srcSet.attribute} sizes="max(100vw, 380px)" />
+      <img src={desktop.src} srcset={desktop.srcSet.attribute} sizes="100vw" fetchpriority="high" width="2400" height="1500" alt="" />
+    </picture>
+  </div>
+  <Header lang={lang} />
+  <div class="introduction">
+    <h1 id="intro" aria-label={en ? 'Let Codey, Claude Code and Codex code together' : '让 Codey、Claude Code 和 Codex 并肩写代码'}>
+      <span class="lead">
+        {en ? 'Let' : '让'}
+        <span class="agents">
+          {(['claude', 'codey', 'codex'] as const).map(key =>
+            <button class={'tile ' + key} type="button" data-agent={key} aria-controls="workspace"
+              aria-label={en ? 'Show ' + agents[key] + ' example' : '查看 ' + agents[key] + ' 示例'}
+              title={agents[key]} aria-pressed={key === 'codey'}>
+              <img width="90" height="90" src={base + 'brand/' + key + '.svg'} alt="" />
+            </button>
+          )}
+        </span>
+      </span>
+      <span class="claim">{en ? 'code together' : '并肩写代码'}</span>
+    </h1>
+    <p class="subtitle desktop">
+      {en ? 'Manage Codey, Claude Code and Codex sessions and review diffs in one open-source workspace.'
+        : '在一个开源工作台里，管理 Codey、Claude Code 和 Codex 的会话与代码变更。'}
+    </p>
+    <p class="subtitle mobile">
+      {en ? 'One open-source workspace for your Codey, Claude Code and Codex sessions.'
+        : '用一个开源工作台管理 Codey、Claude Code 和 Codex 的会话与代码变更。'}
+    </p>
+    <div class="actions row">
+      <a class="pill desktop primary" data-dialog="picker" href="#download" aria-haspopup="dialog">
+        {(['apple', 'windows', 'linux'] as const).map(os =>
+          <span hidden data-os={os} class="inline">
+            <BrandIcon name={os} />
+            {en ? 'Download for ' : '下载 '}{os === 'apple' ? 'macOS' : os === 'windows' ? 'Windows' : 'Linux'}{!en && ' 版'}
+          </span>
+        )}
+        <span data-os="other">{t.get}</span>
+        <ArrowDownToLine />
+      </a>
+      <a class="desktop inline text-link" href="#download">{t.all}<ChevronDown size="1em"/></a>
+      <a class="pill mobile" href="#download"><Download/>{t.desktop}</a>
+      <a class="mobile inline text-link" href={links.github}><BrandIcon name="github"/>{t.source}</a>
+    </div>
+  </div>
+  <Workspace lang={lang}/>
+</section>
+
+<style>
+  #hero { position: relative; isolation: isolate; padding-bottom: clamp(38px, 4vw, 64px); overflow: clip; }
+  .sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; mask-image: linear-gradient(black 82%, transparent 98%); }
+  picture, .sky img { width: 100%; height: 100%; display: block; }
+  .sky img { object-fit: fill; }
+  .introduction { margin: clamp(32px, 2.3vw, 37px) auto clamp(34px, 2.63vw, 42px); text-align: center; }
+  h1, .lead, .agents { display: flex; align-items: center; justify-content: center; }
+  h1 {
+    font-weight: 630; font-size: clamp(64px, 6.44vw, 103px); line-height: 1.25; letter-spacing: -.049em;
+    white-space: nowrap; gap: .26em;
+  }
+  :lang(en) h1 { font-weight: 665; letter-spacing: -.063em; gap: .21em; }
+  .lead { gap: .28em; }
+  :lang(en) .lead { gap: .25em; }
+  .agents { font-size: .88em; padding-inline: .04em; }
+  .tile {
+    width: 1em; height: 1em; border-radius: 27%; display: grid; place-items: center;
+    box-shadow: 0 .07em .14em #02001655, inset 0 0 0 1px #ffffff38;
+    transition: translate .3s var(--ease), scale .3s var(--ease);
+  }
+  .tile img { width: 62%; height: auto; }
+  .tile.claude { background: #ffeae0; rotate: -11deg; }
+  .tile.codex { background: #f0eff7; rotate: 11deg; }
+  .tile.codex img { filter: brightness(.085); }
+  .tile.codey { background: #151b24; margin: -.11em -.107em 0; position: relative; z-index: 1; rotate: -1deg; }
+  .tile.codey img { width: 100%; }
+  .tile:hover, .tile:focus-visible { translate: 0 -.09em; scale: 1.055; z-index: 2; }
+  .tile:active { scale: .97; }
+  .subtitle {
+    color: #e0daf1; font-size: clamp(17px, 1.375vw, 22px); line-height: 1.65;
+    width: min(94%, 1200px); margin: clamp(12px, .92vw, 15px) auto 0; text-wrap: balance;
+  }
+  :lang(en) .subtitle { font-size: clamp(16px, 1.32vw, 21px); letter-spacing: -.02em; }
+  .actions {
+    margin-top: clamp(22px, 1.59vw, 26px); justify-content: center; gap: 1.7em;
+    font-size: clamp(17px, 1.22vw, 19.5px);
+  }
+  .actions .primary { min-width: 12.6em; }
+  :lang(en) .primary { min-width: 15em; }
+  .text-link { font-weight: 600; }
+  @media (min-width: 1800px) {
+    .sky img { object-fit: cover; object-position: center 46%; }
+  }
+  @media (min-width: 761px) and (max-width: 960px) {
+    h1 { font-size: 7.45vw; }
+    .introduction { margin-top: 28px; }
+    .subtitle { max-width: 88%; }
+    .sky img { object-fit: cover; }
+  }
+  @media (max-width: 760px) {
+    #hero { padding-bottom: 23px; }
+    .introduction { margin: 29px auto 32px; }
+    .sky { height: min(78%, 735px); mask-image: linear-gradient(black 72%, transparent); }
+    .sky::after { content:''; position: absolute; inset: 0; background: linear-gradient(transparent, #100c1d55 46%, transparent 63%); }
+    .sky img { object-fit: cover; object-position: center 52%; }
+    h1, :lang(en) h1 { flex-direction: column; gap: 0; font-size: clamp(44px, 14.25vw, 68px); line-height: 1.14; }
+    .claim { letter-spacing: -.047em; }
+    :lang(en) .claim { font-size: .9em; letter-spacing: -.066em; line-height: 1.25; }
+    .agents { font-size: .885em; }
+    .lead, :lang(en) .lead { gap: .35em; }
+    .subtitle, :lang(en) .subtitle {
+      font-size: clamp(14px, 3.94vw, 17px); margin-top: 22px; width: min(91%, 415px);
+      color: #e9e4f9; font-weight: 450; line-height: 1.64;
+    }
+    .subtitle.mobile { display: block; }
+    .actions { margin-top: 25px; font-size: clamp(14px, 4.1vw, 17px); gap: 1.6em; }
+    .actions .pill { padding-inline: 1.42em; }
+  }
+  @media (max-width: 370px) { .actions { gap: 1em; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .sky img { animation: drift 22s ease-in-out infinite alternate; }
+    .tile img { animation: arrive .55s var(--ease) both; }
+    .tile.codey img { animation-delay: .08s; }
+    .tile.codex img { animation-delay: .16s; }
+    @keyframes arrive { from { transform: translateY(8%) scale(.9); } }
+    @keyframes drift { to { transform: scale(1.057) translateY(-1.5%); } }
+  }
+</style>

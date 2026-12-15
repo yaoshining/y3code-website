@@ -35,6 +35,14 @@ pnpm preview
 
 `PUBLIC_*` 变量会进前端，不能存放密钥。以上配置修改后均需重新构建。
 
+## 微信分享
+
+中英文首页和安装指南仅在微信内置浏览器访问 `https://y3code.softeehub.com` 时启用自定义分享。好友卡片和朋友圈使用当前页面标题、规范链接和 320 × 320 的官网图标，好友卡片另带页面简介。预览域名、带 `eo_token` 的链接和普通浏览器不会请求签名或微信 SDK。
+
+`src/scripts/wechat.ts` 通过跨域 JSON POST 调用共享接口 `https://wx-api.softeehub.com/v1/jssdk/signature`，不带凭据。请求体只有 `url`：当前页面地址去掉锚点，保留查询参数的顺序和编码。签名服务返回 `appId`、`timestamp`（秒）、`nonceStr` 和 `signature`，供微信 JS-SDK 1.6.0 使用。官网不需要公众号密钥或云函数。签名失败时保留原生菜单，不影响页面功能。
+
+更换域名时，同步更新脚本中的站点地址、构建变量 `SITE_URL`、签名服务的 Origin 白名单及微信公众平台的「JS 接口安全域名」。本地测试模拟签名服务和微信 SDK；上线后需用微信真机检查右上角菜单的「分享给朋友」和「分享到朋友圈」，确认分享链接不带原页面的查询参数或锚点。
+
 ## 日常维护
 
 - 首页文案和外链：`src/lib/site.ts` 与 `src/components/`。工作台数据：`src/lib/demo.ts`。

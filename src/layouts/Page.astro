@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import { base, labels, home, type Lang } from '../lib/site';
 import '../styles/global.css';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -8,6 +9,11 @@ const { lang, path = '', title = labels[lang].title, description = labels[lang].
 const absolute = (url: string) => Astro.site ? new URL(url, Astro.site).href : url;
 const canonical = absolute(home(lang) + path);
 const poster = absolute(base + (lang === 'en' ? 'og-en.jpg' : 'og-zh.jpg'));
+
+const thumbnail = await getImage({
+  src: import('../../design/Y3-Code-Website-Icon.png'),
+  width: 320, format: 'jpeg', background: '#0c0b16', quality: 88,
+});
 ---
 <!doctype html>
 <html lang={lang}>
@@ -45,7 +51,14 @@ const poster = absolute(base + (lang === 'en' ? 'og-en.jpg' : 'og-zh.jpg'));
       </script>
     }
   </head>
-  <body>
+  <body data-wechat-link={canonical} data-wechat-image={thumbnail.src}>
     <slot/>
+    <script>
+      if (/MicroMessenger/i.test(navigator.userAgent)) {
+        import('../scripts/wechat')
+          .then(({ configureSharing }) => configureSharing())
+          .catch(() => { /* 微信分享不可用时保留原生菜单。 */ });
+      }
+    </script>
   </body>
 </html>

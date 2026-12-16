@@ -1,0 +1,48 @@
+---
+title: 配置 Codey
+description: Codey 是独立的智能体提供方，不会沿用 Pi 的登录信息或会话。
+sidebar:
+  label: Codey
+---
+
+import CodeyExample from "../../../../components/docs/CodeyExample.astro";
+
+<CodeyExample mode="note">
+  先在项目所在的服务器上安装 [Codey](https://github.com/yaoshining/codey)。即使使用手机或另一台电脑连接，也要在这台服务器上完成登录。
+</CodeyExample>
+
+## 登录 Codey
+
+在终端中任选一条命令，把 `<provider>` 换成模型提供方的名称。<br />
+如果使用 API 密钥，请运行第二条。
+
+<CodeyExample mode="login" />
+
+登录时，使用与 Y3 Code 实例相同的智能体配置目录。默认路径是 `~/.codey/agent`。
+
+## 启用 Codey
+
+在网页或桌面端打开「设置 → 智能体提供方」，启用 Codey。<br />
+点击「刷新」，确认状态为「就绪」。
+
+<CodeyExample mode="status" />
+
+## 选择模型
+
+新建会话，选择 Codey 和要使用的模型。选择 Codey default 会沿用 Codey 已配置的模型。连接同一环境的手机也能选择这些模型。
+
+<CodeyExample mode="prompt" />
+
+## 常见问题
+
+### 找不到 codey 命令？
+
+如果 `codey` 不在服务器的 `PATH` 中，请在 Codey 的「可执行文件路径」里填写完整路径。
+
+### 如何使用另一个账号？
+
+为新账号单独指定智能体配置目录，然后在这个目录下登录。不要通过启动参数重复指定目录。
+
+### 如何使用 LiteLLM 等自定义后端？
+
+在 Codey 中用 `/provider` 配置后端，再到「智能体提供方」刷新 Codey 实例，在新会话中选择模型。如果模型没有出现在列表中，可在实例设置中按 `provider/model` 格式添加自定义模型 ID。

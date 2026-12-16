@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { ArrowRight, Laptop, RadioTower, Smartphone, Tv } from '@lucide/astro';
 import stageZh from '../assets/stage-zh.jpg';
 import stageEn from '../assets/stage-en.jpg';
-import { labels, links, type Lang } from '../lib/site';
+import { docs, labels, type Lang } from '../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const en = lang === 'en';
@@ -25,12 +25,12 @@ const en = lang === 'en';
       {en ? 'Run agents on your computer. Approve requests on your phone and track progress on MateTV.'
         : '在电脑上运行 Agent，用手机审批请求，在 MateTV 上查看进度。'}
     </p>
-    <a class="pill" href={links.connect}>{en ? 'Explore Y3 Connect' : '了解 Y3 Connect'}<ArrowRight/></a>
+    <a class="pill" href={docs(lang, 'connect/gateway')}>{en ? 'Explore Y3 Connect' : '了解 Y3 Connect'}<ArrowRight/></a>
   </div>
   <div class="devices row">
     <a class="text-link inline" href="#download"><Laptop/>{en ? 'Desktop' : '桌面端'}</a>
-    <a class="text-link inline" href={links.remote}><Smartphone/>{en ? 'Mobile' : '移动端'}</a>
-    <a class="text-link inline" href={links.mateTV}><Tv/>MateTV</a>
+    <a class="text-link inline" href={docs(lang, 'connect/remote')}><Smartphone/>{en ? 'Mobile' : '移动端'}</a>
+    <a class="text-link inline" href={docs(lang, 'connect/matetv')}><Tv/>MateTV</a>
   </div>
 </section>
 

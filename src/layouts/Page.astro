@@ -1,64 +1,18 @@
 ---
-import { getImage } from 'astro:assets';
-import { base, labels, home, type Lang } from '../lib/site';
+import PageHead from '../components/PageHead.astro';
+import { sharing } from '../lib/sharing';
+import { type ComponentProps } from 'astro/types';
 import '../styles/global.css';
-import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
-interface Props { lang: Lang; path?: string; title?: string; description?: string }
-const { lang, path = '', title = labels[lang].title, description = labels[lang].description } = Astro.props;
-const absolute = (url: string) => Astro.site ? new URL(url, Astro.site).href : url;
-const canonical = absolute(home(lang) + path);
-const poster = absolute(base + (lang === 'en' ? 'og-en.jpg' : 'og-zh.jpg'));
-
-const thumbnail = await getImage({
-  src: import('../../design/Y3-Code-Website-Icon.png'),
-  width: 320, format: 'jpeg', background: '#0c0b16', quality: 88,
-});
+type Props = ComponentProps<typeof PageHead>;
+const { lang, path = '' } = Astro.props;
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0b16" />
-    <meta name="description" content={description} />
-    <title>{title}</title>
-    <link rel="icon" type="image/svg+xml" href={base + 'brand/y3.svg'}/>
-    <link rel="preload" as="font" type="font/woff2" href={inter} crossorigin="anonymous" />
-    {Astro.site ? <>
-      <link rel="canonical" href={canonical}/>
-      <link rel="alternate" hreflang="zh-CN" href={absolute(home('zh-CN') + path)}/>
-      <link rel="alternate" hreflang="en" href={absolute(home('en') + path)}/>
-      <link rel="alternate" hreflang="x-default" href={absolute(home('zh-CN') + path)}/>
-      <meta property="og:url" content={canonical}/>
-      <meta property="og:image" content={poster}/>
-      <meta property="og:image:width" content="1200"/>
-      <meta property="og:image:height" content="630"/>
-    </> : <meta name="robots" content="noindex" />}
-    <meta property="og:site_name" content="Y3 Code"/>
-    <meta property="og:title" content={title}/>
-    <meta property="og:description" content={description}/>
-    <meta property="og:type" content="website"/>
-    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'zh_CN'}/>
-    <meta name="twitter:card" content="summary_large_image"/>
-    {lang === 'zh-CN' && !path &&
-      <script is:inline>
-        try {
-          if (!location.hash && !location.search && localStorage.getItem('y3.locale') === 'en') {
-            location.replace(new URL('en/', location.href));
-          }
-        } catch { /* Explicit language links work without storage. */ }
-      </script>
-    }
+    <PageHead {...Astro.props} />
   </head>
-  <body data-wechat-link={canonical} data-wechat-image={thumbnail.src}>
+  <body {...await sharing(lang, path, Astro.site)}>
     <slot/>
-    <script>
-      if (/MicroMessenger/i.test(navigator.userAgent)) {
-        import('../scripts/wechat')
-          .then(({ configureSharing }) => configureSharing())
-          .catch(() => { /* 微信分享不可用时保留原生菜单。 */ });
-      }
-    </script>
   </body>
 </html>

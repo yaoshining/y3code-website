@@ -28,6 +28,6 @@ vp run dev:desktop
 
 ## 连接第一个 Agent
 
-在运行 Y3 Code 的电脑上安装并登录你使用的编程助手。打开「设置 → 提供商」，选择已配置的提供商，或添加本地 ACP 命令。Y3 Code 不提供模型服务，也不要求使用 Codey。
+在运行 Y3 Code 的电脑上安装并登录你使用的编程助手。打开「设置 → 智能体提供方」，选择已配置的提供方，或添加本地 ACP 命令。Y3 Code 不提供模型服务，也不要求使用 Codey。
 
-[配置 Codey](https://github.com/yaoshining/y3code/blob/main/docs/user/providers-codey.md) · [添加 ACP 提供商](https://github.com/yaoshining/y3code/blob/main/docs/user/providers-acp.md)
+[配置 Codey](../docs/providers/codey/) · [接入 ACP](../docs/providers/acp/)

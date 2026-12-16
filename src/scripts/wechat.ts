@@ -41,7 +41,7 @@ async function loadSDK() {
 
 export async function configureSharing() {
   if (location.origin !== site || new URLSearchParams(location.search).has('eo_token')) return;
-  const { wechatLink, wechatImage } = document.body.dataset;
+  const { wechatLink, wechatImage } = document.querySelector<HTMLElement>('[data-wechat-link]')?.dataset ?? {};
   if (!wechatLink || !wechatImage) return;
   const link = new URL(wechatLink, site);
   if (link.origin !== site) return;

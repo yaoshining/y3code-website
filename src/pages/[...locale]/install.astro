@@ -3,7 +3,7 @@ import { getEntry, render } from 'astro:content';
 import { ArrowDownToLine, Globe } from '@lucide/astro';
 import Brand from '../../components/Brand.astro';
 import Page from '../../layouts/Page.astro';
-import { home, labels, type Lang } from '../../lib/site';
+import { docs, home, labels, type Lang } from '../../lib/site';
 
 export function getStaticPaths() {
   return [
@@ -22,13 +22,14 @@ const { Content } = await render(entry);
 <Page lang={lang} path="install/" title={entry.data.title + ' · Y3 Code'} description={entry.data.description}>
   <header class="row wrapper">
     <Brand href={home(lang)}/>
+    <a class="nav-link" href={docs(lang)}>{labels[lang].docs}</a>
     <a href={home(next) + 'install/'} data-lang={next} lang={next} class="text-link inline">
       <Globe size={18}/>{next === 'en' ? 'English' : '简体中文'}
     </a>
   </header>
-  <main>
-    <h1 class="section-title">{entry.data.title}</h1>
-    <a class="pill" href={home(lang) + '#download'}><ArrowDownToLine/>{labels[lang].get}</a>
+  <main data-pagefind-body>
+    <h1 class="section-title" data-pagefind-meta="title">{entry.data.title}</h1>
+    <a class="pill" data-pagefind-ignore href={home(lang) + '#download'}><ArrowDownToLine/>{labels[lang].get}</a>
     <article class="body-copy"><Content/></article>
   </main>
 </Page>
@@ -37,6 +38,8 @@ const { Content } = await render(entry);
 </script>
 <style>
   header { justify-content: space-between; height: clamp(78px, 8vw, 115px); }
+  .nav-link { margin-left: auto; padding: 12px clamp(14px, 3vw, 32px); }
+  @media (max-width: 400px) { header.wrapper { width: 92%; font-size: 13px; } }
   main { max-width: min(var(--body-width), 790px); margin: clamp(28px, 5vw, 84px) auto 120px; }
   h1 { margin-bottom: .58em; }
   .pill { font-size: 16px; min-height: 48px; }

@@ -1,0 +1,46 @@
+---
+title: Set up Codey
+description: Codey is a separate provider. It does not share credentials or threads with Pi.
+sidebar:
+  label: Codey
+---
+
+import CodeyExample from "../../../../../components/docs/CodeyExample.astro";
+
+<CodeyExample mode="note">
+  Install [Codey](https://github.com/yaoshining/codey) on the server that hosts your project. Sign in on that server, even when you connect from a phone or another computer.
+</CodeyExample>
+
+## Sign in to Codey
+
+Replace `<provider>` with the name of your model provider. Run the second command if you use an API key. Otherwise, run the first.
+
+<CodeyExample mode="login" />
+
+Use the same agent configuration directory as your Y3 Code instance. The default is `~/.codey/agent`.
+
+## Enable Codey
+
+On the web or desktop, open **Settings → Providers** and enable Codey. Click **Refresh** and check that its status is **Ready**.
+
+<CodeyExample mode="status" />
+
+## Choose a model
+
+Start a thread and choose Codey and a model. Select Codey default to use the model set in Codey. You can also choose it on a phone connected to the same environment.
+
+<CodeyExample mode="prompt" />
+
+## Troubleshooting
+
+### Can’t find the codey command?
+
+If `codey` isn’t on the server’s `PATH`, enter its full path in the **Binary path** field for Codey.
+
+### How do I use another account?
+
+Give each account its own agent configuration directory. Sign in using that directory. Do not repeat the path in launch arguments.
+
+### How do I use LiteLLM or another custom backend?
+
+Configure the backend with `/provider` in Codey. Refresh the Codey instance under **Settings → Providers** and choose the model in a new thread. If it isn’t listed, add its custom model ID in the instance settings using `provider/model` format.

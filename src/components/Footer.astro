@@ -1,6 +1,6 @@
 ---
 import { ArrowUp, Globe, Heart } from '@lucide/astro';
-import { home, labels, links, type Lang } from '../lib/site';
+import { docs, home, labels, links, type Lang } from '../lib/site';
 import Brand from './Brand.astro';
 import CodeySite from './CodeySite.astro';
 
@@ -18,7 +18,7 @@ const next = lang === 'en' ? 'zh-CN' : 'en';
       </a>
     </div>
     <nav class="row" aria-label={lang === 'en' ? 'Resources' : '相关资源'}>
-      <a class="nav-link" href={links.docs}>{t.docs}</a>
+      <a class="nav-link" href={docs(lang)}>{t.docs}</a>
       <a class="nav-link" href={links.issues}>{t.issues}</a>
       <a class="nav-link" href={links.privacy}>{t.privacy}</a>
       <a class="nav-link" href={links.github}>GitHub</a>

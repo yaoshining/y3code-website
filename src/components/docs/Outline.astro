@@ -1,0 +1,84 @@
+---
+import { ArrowUpRight, ChevronDown, List, MessageSquareText } from '@lucide/astro';
+import { links } from '../../lib/site';
+import { docPage } from '../../lib/docs';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const route = Astro.locals.starlightRoute;
+const { outline, report } = docPage(route);
+const items = route.toc?.items.filter(item => item.slug !== '_top') ?? [];
+---
+{items.length > 0 && <details class:list={['outline', { compact }]} open={!compact} data-pagefind-ignore>
+  <summary class="row">
+    <List size={17}/>{outline}{compact && <ChevronDown size={14}/>}
+  </summary>
+  <nav aria-label={outline}>
+    {items.map(({ slug, text }) => <a href={'#' + slug}>{text}</a>)}
+    {!compact && <a class="report row" href={links.issues}><MessageSquareText size={16}/>{report}<ArrowUpRight size={15}/></a>}
+  </nav>
+</details>}
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('details.outline.compact');
+  menu?.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) menu.open = false;
+  });
+  document.addEventListener('click', e => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+  menu?.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  const header = document.querySelector('.docs-header')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('main h2[id]')];
+  const anchors = document.querySelectorAll<HTMLAnchorElement>('.outline nav a[href^="#"]');
+  if (sections.length) {
+    let current: string | undefined;
+    function syncHeading() {
+      const start = header.getBoundingClientRect().bottom + 48;
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      // 页面末尾不一定能把所选标题滚到顶部。此时保留仍在视口中的目标。
+      const target = end && sections.find(h => h.matches(':target') && h.getBoundingClientRect().top >= start - 26);
+      const visible = sections.findLast(h => h.getBoundingClientRect().top <= start);
+      const id = (target || (end && scrollY > 0 ? sections.at(-1) : visible) || sections[0])!.id;
+      if (current === id) return;
+      current = id;
+      for (const link of anchors) {
+        if (link.getAttribute('href') === '#' + id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    syncHeading();
+    window.addEventListener('scroll', syncHeading, { passive: true });
+    window.addEventListener('resize', syncHeading);
+    window.addEventListener('hashchange', syncHeading);
+  }
+</script>
+<style>
+  .outline { font-size: 15px; color: var(--copy); }
+  .outline:not(.compact) { position: sticky; top: calc(var(--bar) + 46px); max-height: calc(100dvh - var(--bar) - 70px); overflow-y: auto; }
+  .compact { display: none; flex: none; position: relative; }
+  summary { gap: 9px; min-height: 28px; color: var(--ink); font-weight: 560; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { color: var(--lilac); }
+  nav { margin-top: 18px; }
+  nav a[href^="#"] { padding: 10px 2px 10px 20px; line-height: 20px; display: block; position: relative; border-left: 1px solid var(--divider); color: #bcb2d1; }
+  nav a[aria-current] { color: var(--lilac); font-weight: 530; }
+  nav a[aria-current]::before { content: ''; width: 3px; background: var(--silk); position: absolute; inset: 3px auto 3px -1px; border-radius: 4px; }
+  nav a:hover { color: white; }
+  .report { margin-top: 28px; padding-top: 23px; gap: 8px; border-top: 1px solid var(--divider); }
+  @media (max-width: 1199px) {
+    .outline:not(.compact) { display: none; }
+    .compact { display: block; font-size: inherit; }
+    summary { min-height: 44px; color: var(--lilac); gap: 6px; }
+    [open] summary :global(svg:last-child) { transform: rotate(180deg); }
+    nav {
+      position: absolute; top: 100%; right: 0; margin: 0; z-index: 2; border: 1px solid var(--divider); border-radius: 16px;
+      width: min(300px, 88vw); max-height: 60dvh; overflow-y: auto; background: var(--popover); box-shadow: 0 15px 56px #04020987;
+      padding: 15px 20px; font-size: 15px;
+    }
+    nav a[href^="#"] { padding-block: 12px; }
+  }
+</style>

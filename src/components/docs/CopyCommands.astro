@@ -1,0 +1,64 @@
+---
+import { Check, Copy } from '@lucide/astro';
+---
+<template id="copy-command">
+  <button type="button" class="copy-command" data-pagefind-ignore>
+    <Copy size={17}/><Check size={18}/>
+    <span class="sr-only" role="status"></span>
+  </button>
+</template>
+
+<script>
+  const en = document.documentElement.lang === 'en';
+  const copy = en ? 'Copy command' : '复制命令';
+  const template = document.querySelector<HTMLTemplateElement>('#copy-command');
+  // Markdown 代码块和 Codey 的两条独立命令使用同一复制逻辑。
+  document.querySelectorAll<HTMLElement>('main pre > code, main .command > code').forEach((code, i) => {
+    const parent = code.parentElement!;
+    const button = template!.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+    const status = button.querySelector('span')!;
+    button.setAttribute('aria-label', copy + ' ' + (i + 1));
+    button.title = copy;
+    if (parent.tagName === 'PRE') {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+      parent.replaceWith(wrapper);
+      wrapper.append(parent, button);
+    } else {
+      parent.append(button);
+    }
+
+    let timeout: number;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        button.classList.add('copied');
+        status.textContent = en ? 'Copied' : '已复制';
+      } catch {
+        button.classList.remove('copied');
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = en ? 'Command selected. Copy it manually.' : '已选中命令，请手动复制。';
+      }
+      clearTimeout(timeout);
+      timeout = window.setTimeout(() => {
+        button.classList.remove('copied');
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>
+<style>
+  button { display: grid; place-content: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--muted); margin: 0 12px 0 auto; }
+  :global(.command) button { margin-right: 0; }
+  button:hover { color: white; }
+  button:not(.copied) :global(svg:nth-child(2)), button.copied :global(svg:first-child) { display: none; }
+  button.copied { color: var(--ready); }
+  @media (max-width: 760px) {
+    button { margin-right: 4px; }
+    :global(.command) button { width: 38px; }
+  }
+</style>

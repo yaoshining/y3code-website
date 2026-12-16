@@ -1,6 +1,8 @@
 # Y3 Code 官网
 
-Y3 Code 的中英文静态网站，采用 Astro、TypeScript 和原生 CSS。首页工作台是可交互的本地示例，不会执行命令或连接真实 Agent。设计依据见 [OpenPencil 设计稿](design/Y3-Code-Website.fig) 和 [离线交互原型](design/Y3-Code-Preview.html)，这两个文件不参与构建。
+Y3 Code 的中英文官网与文档站，使用 Astro、Starlight、TypeScript 和原生 CSS。官网、安装指南和文档共用一次静态构建、一个域名和一个 EdgeOne 项目。首页工作台是本地交互示例，不会执行命令或连接真实 Agent。
+
+设计主稿位于 OpenPencil Cloud → Y3 Code → **Y3 Code · Website & Docs**。`design/` 下的独立设计稿和离线交互原型是历史快照，不参与构建；其中的官网项目图标用于生成微信分享图。
 
 ## 本地开发
 
@@ -11,7 +13,14 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-中文首页为 `/`，英文首页为 `/en/`；安装指南为 `/install/` 和 `/en/install/`。显式切换语言时会在浏览器保存 `y3.locale`。无参数、无锚点的根路径会应用英语偏好。
+| 页面 | 简体中文 | English |
+| --- | --- | --- |
+| 官网 | `/` | `/en/` |
+| 文档 | `/docs/` | `/en/docs/` |
+| Codey 指南 | `/docs/providers/codey/` | `/en/docs/providers/codey/` |
+| 安装指南 | `/install/` | `/en/install/` |
+
+切换语言时保留当前文章，并在浏览器保存 `y3.locale`。无参数、无锚点的根路径会应用英语偏好。
 
 ## 检查与构建
 
@@ -34,15 +43,33 @@ pnpm preview
 
 `PUBLIC_*` 变量会进前端，不能存放密钥。以上配置修改后均需重新构建。
 
+## 维护文档
+
+Starlight 从 `src/content/docs/` 生成路由。当前有 6 个栏目，每种语言 19 篇文章。文章在仓库内维护，不需要单独的文档服务，也没有在线编辑后台。
+
+1. 在 `src/content/docs/docs/<栏目>/` 和 `src/content/docs/en/docs/<栏目>/` 中添加同名文件，例如 `workspace/git.md`。保留两层 `docs`：第一层是集合根目录，第二层对应网址中的 `/docs/`。
+2. 用 Markdown 写正文，前置数据填写 `title` 和 `description`。需要缩短侧栏标题时设置 `sidebar.label`。不要在正文重复写一级标题；二级标题会自动进入本页目录。文章互链使用带尾斜杠的相对网址，例如 `[Codex](../codex/)`，以兼容英文路径和子路径预览。
+3. 在 `astro.config.mjs` 的 `sidebar` 中登记文章名（不含扩展名）。顺序决定侧栏和上一篇、下一篇。新增栏目还需配置中英文栏目名和 `src/lib/docs.ts` 中的图标。
+4. 只有嵌入组件时才用 MDX，可参考 `providers/codey.mdx` 和 `src/components/docs/CodeyExample.astro`。发布前对照产品界面和主仓库核实命令、支持平台与限制。
+5. 两种语言的 `index.md` 使用 `template: splash`，首页推荐内容在 `src/components/docs/Overview.astro`。阅读布局和搜索界面在同一组件目录，公共样式在 `src/styles/docs.css`。
+
+### 搜索与验收
+
+点击搜索框或按 ⌘K / Ctrl+K，使用方向键和回车直达文章或章节。搜索只访问本站文件。
+
+- `pnpm dev` 首次查询时读取当前语言的本地页面，在内存中匹配正文。无需预先构建，分词和排序可能与正式索引不同。
+- `pnpm build` 由 Starlight 生成 `dist/pagefind/`。英文和中文分别索引文章及原有安装指南，不索引首页、导航或装饰性示例。部署时保留整个目录。
+- 修改后执行 `pnpm check`、`pnpm build`、`pnpm test:e2e`。`tests/docs.spec.ts` 会核对双语页面、章节锚点、翻页、真实 Pagefind 检索和移动端交互。可用 `pnpm preview` 验证构建结果。
+
 ## 赞助入口
 
-中英文首页、导航与页尾共用 `src/components/Support.astro`。中文版优先显示微信赞赏，英文版优先显示 Ko-fi。爱发电和 Ko-fi 直接链接到维护者主页，地址与微信赞赏码路径统一在 `src/lib/site.ts` 维护。官网不接收支付信息。
+官网和文档的赞助入口共用 `src/components/Support.astro`。中文版优先显示微信赞赏，英文版优先显示 Ko-fi。爱发电和 Ko-fi 直接链接到维护者主页，地址与微信赞赏码路径统一在 `src/lib/site.ts` 维护。官网不接收支付信息。
 
 更换 `public/support/wechat.png` 时保留完整码面和四周白边，使用无损 PNG。上线前用微信核对收款人，并检查两个外链的目标账号。微信赞赏与下方的微信分享签名服务相互独立。
 
 ## 微信分享
 
-中英文首页和安装指南仅在微信内置浏览器访问 `https://y3code.softeehub.com` 时启用自定义分享。好友卡片和朋友圈使用当前页面标题、规范链接和 320 × 320 的官网图标，好友卡片另带页面简介。预览域名、带 `eo_token` 的链接和普通浏览器不会请求签名或微信 SDK。
+中英文首页、安装指南和文档页仅在微信内置浏览器访问 `https://y3code.softeehub.com` 时启用自定义分享。好友卡片和朋友圈使用当前页面标题、规范链接和 320 × 320 的官网图标，好友卡片另带页面简介。预览域名、带 `eo_token` 的链接和普通浏览器不会请求签名或微信 SDK。
 
 `src/scripts/wechat.ts` 通过跨域 JSON POST 调用共享接口 `https://wx-api.softeehub.com/v1/jssdk/signature`，不带凭据。请求体只有 `url`：当前页面地址去掉锚点，保留查询参数的顺序和编码。签名服务返回 `appId`、`timestamp`（秒）、`nonceStr` 和 `signature`，供微信 JS-SDK 1.6.0 使用。官网不需要公众号密钥或云函数。签名失败时保留原生菜单，不影响页面功能。
 

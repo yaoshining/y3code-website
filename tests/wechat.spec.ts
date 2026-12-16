@@ -43,7 +43,7 @@ async function serve(page: Page, baseURL: string, status = 200) {
 
 test.describe('微信内置浏览器', () => {
   test.use({ userAgent: 'Mozilla/5.0 (iPhone) MicroMessenger/8.0.50' });
-  for (const path of ['/', '/en/', '/install/', '/en/install/']) {
+  for (const path of ['/', '/en/', '/install/', '/en/install/', '/docs/', '/en/docs/', '/docs/providers/codey/', '/en/docs/providers/codey/']) {
     test('跨域签名保留原查询串，ready 后按当前语言分享规范链接：' + path, async ({ page, baseURL }) => {
       const { signed, scripts } = await serve(page, baseURL!);
       const url = site + path + '?from=groupmessage&x=%2f+%23&x=1';
@@ -60,7 +60,7 @@ test.describe('微信内置浏览器', () => {
       });
       expect(await page.evaluate('share.friend')).toBeUndefined();
       await page.evaluate('share.ready()');
-      const imgUrl = new URL((await page.locator('body').getAttribute('data-wechat-image'))!, site);
+      const imgUrl = new URL((await page.locator('[data-wechat-image]').getAttribute('data-wechat-image'))!, site);
       expect(imgUrl.origin).toBe(site);
       const image = await page.request.get(baseURL + imgUrl.pathname);
       expect(image.headers()['content-type']).toContain('image/jpeg');

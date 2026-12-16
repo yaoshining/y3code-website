@@ -30,4 +30,4 @@ To open the workspace in a browser, replace the last line with `vp run dev` and 
 
 Install and sign in to a coding agent on the computer running Y3 Code. In Settings → Providers, select a configured provider or add a local ACP command. Y3 Code does not supply models or require Codey.
 
-[Configure Codey](https://github.com/yaoshining/y3code/blob/main/docs/user/providers-codey.md) · [Add an ACP provider](https://github.com/yaoshining/y3code/blob/main/docs/user/providers-acp.md)
+[Set up Codey](../docs/providers/codey/) · [Connect via ACP](../docs/providers/acp/)

@@ -1,6 +1,6 @@
 ---
 import { ArrowUpRight, AudioLines, FolderGit2, GitBranch, MonitorSmartphone, Tv } from '@lucide/astro';
-import { base, links, type Lang } from '../lib/site';
+import { base, docs, type Lang } from '../lib/site';
 import CodeySite from './CodeySite.astro';
 import Usage from './Usage.astro';
 interface Props { lang: Lang }
@@ -8,21 +8,21 @@ const { lang } = Astro.props;
 const en = lang === 'en';
 const features = [
   {
-    title: en ? 'Native Codey support' : 'Codey 原生集成', href: links.codeyGuide,
+    title: en ? 'Native Codey support' : 'Codey 原生集成', href: docs(lang, 'providers/codey'),
     description: en ? 'Use your own models in Codey. Track its usage separately from Pi.' : '选择自己的模型，单独配置 Codey。查看用量时，可以和 Pi 分开统计。',
   },
   {
-    title: en ? 'Worktree manager' : 'Worktree 管理中心', icon: GitBranch, href: links.worktree,
+    title: en ? 'Worktree manager' : 'Worktree 管理中心', icon: GitBranch, href: docs(lang, 'workspace/git'),
     description: en ? 'Review disk usage and changes across environments. Remove worktrees without losing branches or commits.'
       : '跨环境查看磁盘占用，清理前检查本地改动。移除工作树时保留分支和提交记录。',
   },
   {
-    title: en ? 'Live usage meters' : '实时用量仪表', icon: AudioLines, href: links.usage,
+    title: en ? 'Live usage meters' : '实时用量仪表', icon: AudioLines, href: docs(lang, 'settings/usage'),
     description: en ? 'See estimated generation speed, context usage and remaining quota in the thread.'
       : '在会话里查看生成速度估算值、上下文占用和剩余额度。',
   },
   {
-    title: en ? 'HarmonyOS tools' : 'HarmonyOS 调试', icon: MonitorSmartphone, href: links.harmony,
+    title: en ? 'HarmonyOS tools' : 'HarmonyOS 调试', icon: MonitorSmartphone, href: docs(lang, 'devices/harmonyos'),
     description: en ? 'Install HAPs, read logs and preview HarmonyOS devices in 2D or 3D on your Mac.'
       : '在本地 Mac 上安装 HAP、查看日志，切换 2D 和 3D 设备预览。',
   },

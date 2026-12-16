@@ -1,6 +1,7 @@
 export type Lang = 'zh-CN' | 'en';
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const home = (lang: Lang) => lang === 'en' ? base + 'en/' : base;
+export const docs = (lang: Lang, slug = '') => home(lang) + 'docs/' + (slug ? slug + '/' : '');
 export const repository = 'https://github.com/yaoshining/y3code';
 const guide = repository + '/blob/main/docs/user/';
 
@@ -15,18 +16,10 @@ function optionalLink(value?: string) {
 
 export const links = {
   github: repository,
-  docs: repository + '/tree/main/docs/user',
   source: repository + '#run-from-source',
   issues: repository + '/issues',
   license: repository + '/blob/main/LICENSE',
   privacy: guide + 'y3-privacy.md',
-  connect: repository + '/tree/main/infra/y3-connect',
-  remote: guide + 'remote-access.md',
-  mateTV: repository + '/tree/main/apps/harmony',
-  codeyGuide: guide + 'providers-codey.md',
-  worktree: guide + 'project-settings.md#worktree-management',
-  usage: guide + 'usage.md',
-  harmony: guide + 'devices.md#test-a-harmonyos-app-on-macos',
   wechat: base + 'support/wechat.png',
   afdian: 'https://ifdian.net/a/yaoshining',
   kofi: 'https://ko-fi.com/yaoshining',

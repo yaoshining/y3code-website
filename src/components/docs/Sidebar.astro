@@ -1,0 +1,57 @@
+---
+import { ArrowUpRight, BookOpen, ChevronRight, Rocket } from '@lucide/astro';
+import { base, links } from '../../lib/site';
+import { docPage, docSections, providerIcon } from '../../lib/docs';
+import BrandIcon from '../BrandIcon.astro';
+
+const route = Astro.locals.starlightRoute;
+const { en, root, install, docsHome, overview, t } = docPage(route);
+const groups = docSections(route);
+const source = install + (en ? '#run-from-source' : '#从源码运行');
+---
+<nav class="chapter-list" aria-label={en ? 'Documentation' : '文档目录'}>
+  <a class="row home-link" href={root}><BookOpen size={19}/>{docsHome}</a>
+  <details open>
+    <summary class="row"><Rocket size={17}/>{en ? 'Getting started' : '快速开始'}<ChevronRight size={14}/></summary>
+    <div>
+      <a class="row" href={install}>{en ? 'Install Y3 Code' : t.install}</a>
+      <a class="row" href={source}>{t.run}</a>
+    </div>
+  </details>
+  {groups.map(({ key, Icon, label, entries, current }) =>
+    <details open={Boolean(current) || (overview && key === 'providers')}>
+      <summary class="row"><Icon size={18}/>{label}<ChevronRight size={14}/></summary>
+      <div>
+        {entries.map(({ href, label, isCurrent }) => {
+          const icon = providerIcon(href);
+          return <a class="row" href={href} aria-current={isCurrent ? 'page' : undefined}>
+            {icon && <img alt="" src={base + 'brand/' + icon + '.svg'} width="19" height="19"/>}
+            {label}
+          </a>;
+        })}
+      </div>
+    </details>
+  )}
+  <a class="row source" href={links.github}><BrandIcon name="github"/>{t.source}<ArrowUpRight size={15}/></a>
+</nav>
+
+<style>
+  nav { padding-block: 24px; font-size: 15px; }
+  summary, a { gap: 15px; min-height: 44px; font-weight: 520; line-height: 1.4; }
+  .home-link { margin-bottom: 16px; font-size: 16px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg:first-child), .home-link :global(svg) { color: var(--lilac); }
+  summary :global(svg:last-child), .source :global(svg) { margin-left: auto; color: var(--muted); }
+  details[open] summary :global(svg:last-child) { transform: rotate(90deg); }
+  details { margin-top: 4px; }
+  details[open] { margin-bottom: 18px; }
+  details div { border-left: 1px solid var(--divider); padding-left: 11px; margin: 2px -8px 0 9px; }
+  details a { position: relative; min-height: 39px; padding: 8px 12px; border-radius: 10px; font-size: 14.5px; gap: 11px; color: var(--copy); font-weight: 420; }
+  details a[aria-current] { color: #f5eaff; background: linear-gradient(90deg, #483271, #32234e); font-weight: 620; }
+  details a[aria-current]::before { content: ''; background: var(--silk); width: 3px; height: 80%; position: absolute; left: -13px; border-radius: 2px; }
+  details a:hover:not([aria-current]) { background: #decaff0e; }
+  .source { border-top: 1px solid var(--divider); margin-top: 16px; padding-top: 25px; color: var(--copy); }
+  a:hover, summary:hover { color: var(--lilac); }
+  @media (max-width: 960px) { nav { padding: 12px 6px; } details a { min-height: 44px; font-size: 15px; } }
+</style>

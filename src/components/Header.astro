@@ -1,6 +1,7 @@
 ---
-import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, Download, GitFork, Globe, Heart, Menu, PanelsTopLeft, RadioTower, X } from '@lucide/astro';
-import { home, labels, links, type Lang } from '../lib/site';
+import { ArrowUpRight, BookOpen, ChevronRight, Download, GitFork, Globe, Heart, Menu, PanelsTopLeft, RadioTower, X } from '@lucide/astro';
+import LocaleMenu from './LocaleMenu.astro';
+import { docs, home, labels, links, type Lang } from '../lib/site';
 import Brand from './Brand.astro';
 import BrandIcon from './BrandIcon.astro';
 import CodeySite from './CodeySite.astro';
@@ -15,7 +16,7 @@ const items = [
   { title: 'Y3 Connect', href: '#connect', icon: RadioTower },
   { title: t.compare, href: '#compare', icon: GitFork },
   { title: t.download, href: '#download', icon: Download },
-  { title: t.docs, href: links.docs, icon: BookOpen },
+  { title: t.docs, href: docs(lang), icon: BookOpen },
 ];
 ---
 <header class="masthead row">
@@ -24,19 +25,7 @@ const items = [
     {items.map(({ title, href }) => <a class="nav-link" href={href}>{title}</a>)}
   </nav>
   <div class="wide controls row">
-    <details class="locale">
-      <summary class="row nav-link" aria-label={t.language}>
-        <Globe size="1.15em" />{en ? 'English' : '简体中文'}<ChevronDown size=".9em"/>
-      </summary>
-      <div class="locale-panel">
-        {(['zh-CN', 'en'] as const).map(locale =>
-          <a class="row" href={home(locale)} lang={locale} data-lang={locale} aria-current={lang === locale ? 'page' : undefined}>
-            {locale === 'en' ? 'English' : '简体中文'}
-            {lang === locale && <Check size={20}/>}
-          </a>
-        )}
-      </div>
-    </details>
+    <LocaleMenu lang={lang} />
     <a href="#support" data-dialog="donate" aria-haspopup="dialog" class="inline text-link"><Heart class="pink" size="1.18em" />{t.sponsor}</a>
     <a href={links.github} class="inline text-link"><BrandIcon name="github" />GitHub<ArrowUpRight size="1em"/></a>
   </div>
@@ -84,19 +73,6 @@ const items = [
   .controls { gap: clamp(20px, 2.75vw, 44px); }
   .controls .text-link { font-weight: 500; }
   .compact { display: none; }
-  .locale { position: relative; }
-  summary { list-style: none; gap: .42em; }
-  summary::-webkit-details-marker { display: none; }
-  .locale[open] summary :global(svg:last-child) { transform: rotate(180deg); }
-  .locale-panel {
-    position: absolute; right: -22px; top: calc(100% + 6px); width: 12em; padding: .5em;
-    border-radius: 1em; background: var(--popover); border: 1px solid #d7baff45; box-shadow: 0 26px 72px #06031087;
-    transform-origin: right top;
-  }
-  .locale-panel a { padding: 0 .9em; border-radius: .55em; justify-content: space-between; min-height: 2.9em; }
-  .locale-panel a:hover { background: #ffffff0a; }
-  .locale-panel a[aria-current] { font-weight: 600; background: #b990fc28; }
-  .locale-panel :global(svg) { color: var(--lilac); }
   #menu {
     margin: 0 auto auto; padding: 0 max(22px, env(safe-area-inset-right)) 26px; width: 100%; max-width: none;
     background: linear-gradient(#141122, #130f20, #19142b); border: none; border-radius: 0;
@@ -125,22 +101,7 @@ const items = [
 </style>
 
 <script>
-  const locale = document.querySelector<HTMLDetailsElement>('details.locale')!;
-  function dismiss() { locale.removeAttribute('open'); }
-  document.addEventListener('click', event => {
-    if (!locale.contains(event.target as Node)) dismiss();
-  });
-  locale.addEventListener('focusout', e => {
-    if (e.relatedTarget instanceof Node && !locale.contains(e.relatedTarget)) dismiss();
-  });
-  locale.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      dismiss();
-      locale.querySelector('summary')!.focus();
-    }
-  });
   matchMedia('(min-width: 961px)').addEventListener('change', () => {
-    dismiss();
     document.querySelector<HTMLDialogElement>('#menu')!.close();
   });
 </script>

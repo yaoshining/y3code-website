@@ -1,0 +1,125 @@
+---
+import { ArrowDown, ArrowRight, ArrowUp, BookOpen, ChevronRight, CircleX, CornerDownLeft, FileText, Hash, Search } from '@lucide/astro';
+import { base, links } from '../../lib/site';
+import { docPage } from '../../lib/docs';
+
+const { en, root, install, t, search } = docPage(Astro.locals.starlightRoute);
+const shortcuts = [
+  [install, t.install],
+  [root + 'providers/codey/', en ? 'Set up Codey' : '配置 Codey'],
+  [root + 'connect/remote/', en ? 'Connect to a remote environment' : '连接远程环境'],
+];
+---
+<dialog id="search" aria-label={search} data-base={base}>
+  <div class="search-box row">
+    <div class="query row">
+      <Search size={24}/>
+      <input type="text" placeholder={search} aria-label={search} role="combobox" aria-controls="matches"
+        autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" autofocus />
+      <button class="clear" aria-label={en ? 'Clear search' : '清空搜索'} type="button" hidden><CircleX size={19}/></button>
+    </div>
+    <button class="dismiss" aria-label={t.close} type="button" data-close><kbd>Esc</kbd><span>{en ? 'Cancel' : '取消'}</span></button>
+  </div>
+  <div class="scroll">
+    <div class="results-label row">
+      <span data-label>{en ? 'Shortcuts' : '常用'}</span>
+      <span role="status"></span>
+    </div>
+    <div id="matches" role="listbox" aria-label={en ? 'Search results' : '搜索结果'} hidden></div>
+    <div class="suggestions">
+      {shortcuts.map(([href, text]) => <a class="row" href={href}><FileText size={18}/>{text}<ChevronRight size={17}/></a>)}
+    </div>
+    <div class="other">
+      <a class="row all" href={root + '#browse'}><BookOpen size={20}/>{en ? 'Browse all docs' : '浏览全部文档'}<ArrowRight size={19}/></a>
+      <p>{en ? 'Still have questions?' : '没找到答案？'} <a class="link-accent inline" href={links.issues}>{en ? 'Ask on GitHub' : '在 GitHub 上提问'} ↗</a></p>
+    </div>
+  </div>
+  <div class="hints row" aria-hidden="true">
+    <kbd><ArrowUp size={13}/></kbd><kbd><ArrowDown size={13}/></kbd>{en ? 'Select' : '选择'}
+    <kbd><CornerDownLeft size={13}/></kbd>{en ? 'Open' : '打开'}
+    <kbd>Esc</kbd>{t.close}
+    <span class="inline"><img src={base + 'brand/y3.svg'} width="22" height="22" alt=""/>Y3 Code Docs</span>
+  </div>
+  <template>
+    <a class="hit row" role="option" tabindex="-1">
+      <span class="icon"><FileText size={20}/><Hash size={19}/><img src={base + 'brand/codey.svg'} alt="" width="32" height="32"/></span>
+      <span class="match-copy"><small></small><strong></strong><span class="excerpt"></span></span>
+      <CornerDownLeft class="enter" size={18}/><ChevronRight class="next" size={17}/>
+    </a>
+  </template>
+</dialog>
+
+<script>
+  import '../../scripts/search';
+</script>
+
+<style>
+  #search {
+    width: 700px; max-height: min(74dvh, 730px); margin: min(15dvh, 144px) auto auto;
+    background: linear-gradient(151deg,#241d36,#161323 60%,#151120); overflow: hidden;
+  }
+  #search[open] { display: flex; flex-direction: column; }
+  #search::backdrop { background: #070510a8; backdrop-filter: blur(5px); }
+  .search-box { padding: 0 24px; flex: none; height: 78px; gap: 12px; border-bottom: 1px solid var(--divider); }
+  .query { flex: 1; min-width: 0; color: var(--lilac); }
+  input {
+    flex: 1; min-width: 0; border: none; background: none; color: var(--ink); outline: none; padding: 12px 0 12px 15px;
+    caret-color: var(--lilac); font-size: 21px; font-weight: 500; letter-spacing: -.02em;
+  }
+  input::placeholder { color: var(--muted); }
+  .search-box:has(input:focus-visible) { border-color: #b897ee80; }
+  button { display: grid; place-items: center; min-height: 44px; color: var(--copy); }
+  button:hover { color: white; }
+  .clear { width: 44px; }
+  .dismiss span { display: none; }
+  .scroll { overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; padding: 0 15px 13px; }
+  .results-label { justify-content: space-between; color: #c4b9d5; font-size: 14px; padding: 19px 13px 12px; line-height: 1.5; }
+  .suggestions a { gap: 12px; padding: 15px; min-height: 56px; border-radius: 12px; }
+  .suggestions a:hover, .suggestions a:focus-visible { background: #47316480; }
+  .suggestions :global(svg) { color: var(--lilac); }
+  .suggestions :global(svg:last-child), .all :global(svg:last-child) { margin-left: auto; }
+  .hit { position: relative; padding: 11px 14px; min-height: 90px; gap: 14px; border: 1px solid transparent; border-radius: 15px; }
+  .icon { display: grid; place-items: center; width: 33px; color: var(--lilac); flex: none; }
+  .icon > :global(*) { display: none; }
+  .hit[data-icon="page"] .icon :global(svg:first-child), .hit[data-icon="heading"] .icon :global(svg:nth-child(2)), .hit[data-icon="codey"] img { display: block; }
+  .match-copy { display: grid; gap: 4px; min-width: 0; }
+  small { color: #c3b5d9; font-size: 13px; }
+  strong { font-size: 18px; letter-spacing: -.018em; font-weight: 610; }
+  .excerpt { font-size: 14px; color: #d7cfe9; line-height: 1.5; }
+  small, .excerpt { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .hit :global(mark) { color: #e3c4ff; background: none; font-weight: 600; }
+  .hit :global(.enter), .hit :global(.next) { margin-left: auto; color: var(--lilac); }
+  .hit :global(.enter) { visibility: hidden; }
+  .hit :global(.next) { display: none; }
+  .hit + .hit:not([aria-selected="true"])::before { content: ''; position: absolute; top: -1px; left: 61px; right: 21px; height: 1px; background: var(--divider); }
+  .hit[aria-selected="true"] { background: linear-gradient(120deg,#463061,#312449); border-color: #ab87f569; }
+  .hit[aria-selected="true"]::after { content: ''; background: var(--silk); position: absolute; left: -1px; height: 50%; width: 3px; border-radius: 2px; }
+  .hit[aria-selected="true"] :global(.enter) { visibility: visible; }
+  .other { text-align: center; font-size: 14px; color: var(--copy); }
+  .all { margin: 24px 4px; color: #efe7ff; background: #e6d1ff06; border-radius: 14px; border: 1px solid var(--divider); padding: 0 15px; gap: 11px; min-height: 52px; font-weight: 550; font-size: 16px; }
+  .other p { margin-block: 24px; }
+  .hints { border-top: 1px solid var(--divider); font-size: 14px; gap: 8px; min-height: 62px; padding-inline: 24px; color: #c4b9d5; }
+  .hints kbd { padding: 5px; font-size: 13px; }
+  .hints kbd:nth-child(n+3) { margin-left: 13px; }
+  .hints span { color: var(--lilac); margin-left: auto; }
+  @media (min-width: 761px) { .other { display: none; } #matches:not([hidden], [aria-busy="true"]):empty ~ .other { display: block; } }
+  @media (max-width: 760px) {
+    #search { inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; border: none; border-radius: 0; margin: 0; }
+    .search-box { padding: 17px 16px 9px; gap: 16px; border-bottom: 0; }
+    .query { background: #151123; border: 1px solid #9476c1; height: 51px; padding-left: 14px; border-radius: 15px; }
+    .query :global(svg) { width: 20px; }
+    input { font-size: 18px; padding-left: 10px; }
+    .dismiss { min-width: 38px; font-size: 15px; color: var(--lilac); }
+    .dismiss span { display: block; }
+    .dismiss kbd, .hints, .hit :global(.enter) { display: none; }
+    .scroll { flex: 1; padding: 0 14px max(20px,env(safe-area-inset-bottom)); }
+    .results-label { padding: 13px 6px 17px; }
+    .hit { padding: 15px 11px 18px; min-height: 116px; align-items: flex-start; gap: 10px; }
+    .icon { width: 27px; padding-top: 3px; }
+    .match-copy { gap: 7px; }
+    .excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+    .hit :global(.next) { display: block; flex: none; align-self: center; }
+    .hit + .hit:not([aria-selected="true"])::before { left: 47px; right: 14px; }
+    .other { border-top: 1px solid var(--divider); margin: 22px 4px 0; }
+  }
+</style>

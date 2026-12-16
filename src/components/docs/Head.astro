@@ -1,0 +1,8 @@
+---
+import PageHead from '../PageHead.astro';
+import { docPage } from '../../lib/docs';
+const route = Astro.locals.starlightRoute;
+const { lang, path, overview } = docPage(route);
+const { title, description } = route.entry.data;
+---
+<PageHead lang={lang} path={path} title={overview ? title : title + ' · Y3 Code Docs'} description={description} />

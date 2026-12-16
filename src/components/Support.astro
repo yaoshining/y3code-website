@@ -6,8 +6,8 @@ import halo from '../assets/halo.jpg';
 import { base, labels, links, type Lang } from '../lib/site';
 import BrandIcon from './BrandIcon.astro';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; dialogOnly?: boolean }
+const { lang, dialogOnly = false } = Astro.props;
 const t = labels[lang];
 const en = lang === 'en';
 const wechat = { label: en ? 'WeChat' : '微信赞赏', href: links.wechat, logo: null };
@@ -16,7 +16,7 @@ const kofi = { label: 'Ko-fi', href: links.kofi, logo: base + 'brand/kofi.png' }
 const channels = en ? [kofi, afdian, wechat] : [wechat, afdian, kofi];
 const save = en ? 'Save WeChat tip code' : '保存微信赞赏码';
 ---
-<section id="support" aria-labelledby="support-title">
+{!dialogOnly && <section id="support" aria-labelledby="support-title">
   <div class="wrapper">
     <div class="art" aria-hidden="true">
       <Image class="halo" src={halo} widths={[720, 1152, 1680]} sizes="(max-width: 760px) max(155vw, 600px), min(108vw, 1680px)" format="webp" alt="" quality={82}/>
@@ -43,7 +43,7 @@ const save = en ? 'Save WeChat tip code' : '保存微信赞赏码';
       </div>
     </div>
   </div>
-</section>
+</section>}
 
 <dialog id="donate" aria-labelledby="donate-title" aria-describedby="donate-description">
   <button class="close" type="button" data-close aria-label={t.close}><X size={18}/></button>

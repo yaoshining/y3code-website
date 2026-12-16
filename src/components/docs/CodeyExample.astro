@@ -1,0 +1,75 @@
+---
+import { ArrowUp, ChevronDown, Info, RefreshCw, Terminal } from '@lucide/astro';
+import { base } from '../../lib/site';
+interface Props { mode: 'note' | 'login' | 'status' | 'prompt' }
+const { mode } = Astro.props;
+const en = Astro.locals.starlightRoute.lang === 'en';
+const logo = base + 'brand/codey.svg';
+---
+{mode === 'note' && <aside class="note row">
+  <Info size={19} />
+  <div><strong>{en ? 'Before you start' : '准备工作'}</strong><slot/></div>
+</aside>}
+{mode === 'login' && <div class="commands">
+  <div class="row terminal" data-pagefind-ignore><Terminal size={16} />bash</div>
+  {[false, true].map(key =>
+    <div class="command row">
+      <code><span>codey</span> auth login <em>&lt;provider&gt;</em>{key && <b> --api-key</b>}</code>
+    </div>
+  )}
+</div>}
+{mode === 'status' && <figure class="provider row" data-pagefind-ignore>
+  <img src={logo} alt="" width="40" height="40"/>
+  <figcaption>Codey<small>{en ? 'Ready' : '就绪'}</small></figcaption>
+  <span class="refresh inline"><RefreshCw size={15}/>{en ? 'Refresh' : '刷新'}</span>
+  <span class="toggle"></span>
+</figure>}
+{mode === 'prompt' && <figure class="prompt" data-pagefind-ignore>
+  <figcaption>{en ? 'Explain the folder structure of this project.' : '介绍一下这个项目的目录结构。'}</figcaption>
+  <div class="row">
+    <img src={logo} alt="" width="26" height="26"/>Codey<ChevronDown size={13}/>
+    <span class="inline">Codey default<ChevronDown size={13}/></span>
+    <i><ArrowUp size={20}/></i>
+  </div>
+</figure>}
+
+<style>
+  .note, .commands, figure { border-radius: 16px; border: 1px solid #c7b7f337; overflow: hidden; }
+  .note { align-items: flex-start; padding: 17px 22px 18px 19px; background: linear-gradient(155deg,#231b36,#19152c); gap: 12px; font-size: 16.5px; margin-top: 26px; }
+  .note :global(svg) { margin-top: 4px; color: var(--lilac); }
+  .note strong { display: block; margin-bottom: 5px; color: var(--lilac); font-size: 17px; font-weight: 600; }
+  .commands { container-type: inline-size; margin-top: 18px; background: #0f0d1c; font-family: var(--mono); padding-bottom: 4px; }
+  .terminal { background: #191625; padding: 0 20px; gap: 8px; border-bottom: 1px solid var(--divider); height: 44px; font-size: 14px; color: var(--lilac); }
+  .command { margin-inline: 20px 15px; gap: 8px; min-height: 54px; }
+  .command + .command { border-top: 1px solid var(--divider); }
+  .command code { font-size: 16px; color: #f1ebff; padding: 0; background: none; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  code span { color: var(--cyan); }
+  code em { color: #ffb9d7; font-style: normal; }
+  code b { color: var(--lilac); font-weight: 400; white-space: nowrap; }
+  figure { margin-top: 18px; background: linear-gradient(100deg,#231c35,#171323); padding: 16px 22px; font-size: 16px; line-height: 1.5; }
+  .provider { gap: 16px; min-height: 84px; }
+  .provider figcaption { font-size: 18px; color: var(--ink); font-weight: 600; }
+  small { display: block; color: var(--ready); font-size: 13px; font-weight: 490; margin-top: 3px; }
+  small::before { content: ''; display: inline-block; width: 7px; height: 7px; background: currentColor; box-shadow: 0 0 12px #61e5b550; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+  .refresh { margin-left: auto; font-size: 14px; height: 36px; border-radius: 10px; padding-inline: 15px; border: 1px solid var(--divider); background: #ffffff05; }
+  .toggle { border-radius: 25px; width: 42px; height: 25px; background: linear-gradient(90deg,#f3b8ff,#a78bfa); padding: 3px; margin-left: 8px; }
+  .toggle::after { content: ''; display: block; background: #231c35; width: 19px; height: 19px; border-radius: 50%; margin-left: auto; }
+  .prompt { padding: 18px; background: #19142a; color: #f1ebff; }
+  .prompt .row { gap: 8px; font-size: 14px; font-weight: 600; margin-top: 20px; }
+  .prompt span { font-weight: 440; border-left: 1px solid var(--divider); margin-left: 6px; padding-left: 14px; }
+  .prompt i { margin-left: auto; width: 36px; height: 36px; color: var(--night); display: grid; place-items: center; background: var(--silk); border-radius: 50%; }
+  @media (max-width: 760px) {
+    .note { font-size: 15.5px; padding: 14px 15px 18px; margin-top: 21px; gap: 9px; }
+    .provider { padding: 12px 15px; min-height: 77px; gap: 10px; }
+    .provider img { width: 35px; height: 35px; }
+    .provider figcaption { font-size: 17px; }
+    .refresh { padding-inline: 11px; }
+    .commands { margin-top: 16px; }
+    .terminal { height: 41px; padding-inline: 13px; }
+    .command { margin-inline: 11px 4px; gap: 2px; min-height: 50px; }
+    .command code { font-size: clamp(12px, 3.85cqi, 14px); letter-spacing: -.022em; }
+    .prompt { padding: 13px 14px; }
+    .prompt .row { margin-top: 16px; }
+  }
+  @media (max-width: 375px) { .provider { gap: 7px; padding-inline: 10px; } .toggle { margin-left: 0; } .prompt .row { gap: 4px; font-size: 13px; } }
+</style>

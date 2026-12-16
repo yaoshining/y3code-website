@@ -25,7 +25,7 @@ document.addEventListener('click', e => {
       .filter(section => section.getBoundingClientRect().top <= innerHeight * .35).at(-1);
     trigger.hash = current && current.id !== 'hero' ? current.id : '';
   }
-  trigger.closest('dialog')?.close();
+  if (trigger.matches('a, [data-close], [data-dialog]')) trigger.closest('dialog')?.close();
   if (dialog) {
     const panel = document.getElementById(dialog);
     if (panel instanceof HTMLDialogElement) {

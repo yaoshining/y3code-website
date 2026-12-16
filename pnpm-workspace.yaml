@@ -1,3 +1,7 @@
 onlyBuiltDependencies:
   - esbuild
   - sharp
+
+# Starlight 0.43 使用 Satteri 0.4，MDX 8.2 起要求 0.5。
+overrides:
+  "@astrojs/starlight>@astrojs/mdx": 8.1.6

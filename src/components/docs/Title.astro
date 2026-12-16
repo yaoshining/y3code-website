@@ -1,0 +1,62 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import { base } from '../../lib/site';
+import { docPage, docSections, providerIcon } from '../../lib/docs';
+import Overview from './Overview.astro';
+import Outline from './Outline.astro';
+
+const route = Astro.locals.starlightRoute;
+const { title, description } = route.entry.data;
+const { overview, root, docsHome, t, en } = docPage(route);
+const section = docSections(route).find(group => group.current);
+const current = section?.current;
+const icon = current && providerIcon(current.href);
+---
+{overview ? <Overview/> : <>
+  <div class="trail row" data-pagefind-ignore>
+    <nav class="row" aria-label={en ? 'Breadcrumbs' : '面包屑'}>
+      <a href={root}><span class="full-label">{docsHome}</span><span class="compact-label">{t.docs}</span></a>
+      <ChevronRight size={13}/>
+      <span class="group" title={section?.label}>{section?.label}</span>
+      <ChevronRight class="full-label" size={13}/>
+      <span class="full-label current" aria-current="page">{current?.label}</span>
+    </nav>
+    <Outline compact />
+  </div>
+  <h1 id="_top" class="row" data-pagefind-meta="title, group[data-group], description[data-summary]"
+    data-group={section?.label} data-summary={description}>
+    {icon && <img src={base + 'brand/' + icon + '.svg'} alt="" width="50" height="50" />}
+    {title}
+  </h1>
+  {description && <p class="lead">{description}</p>}
+</>}
+
+<style>
+  .trail { gap: 8px; margin-bottom: 31px; min-height: 28px; color: #c5b9d9; font-size: 14px; }
+  nav { flex-wrap: wrap; gap: 12px; }
+  nav :global(svg) { color: var(--muted); }
+  nav a:hover, .current { color: var(--lilac); }
+  .compact-label { display: none; }
+  h1 {
+    gap: 17px; font-size: clamp(35px, 3.12vw, 44px); line-height: 1.34; letter-spacing: -.044em;
+    font-weight: 650; text-wrap: pretty; color: var(--ink);
+  }
+  h1 img { flex-shrink: 0; }
+  .lead { margin-top: 18px; }
+  @media (max-width: 1199px) {
+    .trail { justify-content: space-between; gap: 12px; }
+    nav { flex-wrap: nowrap; min-width: 0; }
+    nav a { flex: none; }
+    .group { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .full-label { display: none; }
+    .compact-label { display: inline; }
+  }
+  @media (max-width: 960px) {
+    .trail { margin-bottom: 23px; min-height: 44px; }
+    nav { gap: 7px; }
+    h1 { font-size: 32px; gap: 12px; line-height: 1.36; }
+    h1 img { width: 38px; height: 38px; }
+    .lead { margin-top: 18px; }
+  }
+  @media (max-width: 380px) { .trail { font-size: 13px; } }
+</style>

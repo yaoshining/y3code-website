@@ -1,0 +1,40 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUp } from '@lucide/astro';
+import { links } from '../../lib/site';
+import { docPage } from '../../lib/docs';
+const route = Astro.locals.starlightRoute;
+const { overview, en, report, t, root, docsHome } = docPage(route);
+const { prev, next } = route.pagination;
+---
+{!overview && <footer data-pagefind-ignore>
+  <div class="row actions">
+    <a href={links.issues} class="link-accent">{report}</a>
+    <a href="#_top" class="inline">{t.top}<ArrowUp size={15}/></a>
+  </div>
+  <nav aria-label={en ? 'Guide navigation' : '文章导航'}>
+    {prev && <a class="prev row" rel="prev" href={prev.href}>
+      <ArrowLeft size={21}/>
+      <span><small>{en ? 'Previous guide' : '上一篇'}</small>{prev.label}</span>
+    </a>}
+    <a class="next row" rel={next ? 'next' : undefined} href={next?.href ?? root}>
+      <span>
+        {next && <small>{en ? 'Next guide' : '下一篇'}</small>}
+        {next?.label ?? docsHome}
+      </span>
+      <ArrowRight size={21}/>
+    </a>
+  </nav>
+</footer>}
+<style>
+  footer { margin-top: 44px; border-top: 1px solid var(--divider); }
+  .actions { justify-content: space-between; padding-block: 17px 35px; font-size: 15px; }
+  .actions a { line-height: 44px; }
+  .actions a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  nav { display: flex; gap: 14px; }
+  .prev { text-align: right; }
+  nav a { flex: 1; justify-content: space-between; padding: 14px 22px 14px 19px; min-height: 91px; border-radius: 16px; color: var(--ink); font-size: 18px; font-weight: 600; background: linear-gradient(98deg,#161322,#231a39); gap: 20px; border: 1px solid var(--divider); line-height: 1.5; }
+  nav :global(svg) { color: var(--lilac); }
+  nav a:hover { border-color: #c7b7f361; }
+  small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-bottom: 3px; }
+  @media (max-width: 760px) { footer { margin-top: 34px; } .actions { padding-block: 11px 25px; } nav { flex-direction: column; gap: 10px; } nav a { min-height: 83px; padding-block: 11px; font-size: 17px; } }
+</style>

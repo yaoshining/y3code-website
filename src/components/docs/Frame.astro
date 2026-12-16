@@ -1,0 +1,26 @@
+---
+import { docPage } from '../../lib/docs';
+import { sharing } from '../../lib/sharing';
+import Support from '../Support.astro';
+import SearchDialog from './SearchDialog.astro';
+import Outline from './Outline.astro';
+import CopyCommands from './CopyCommands.astro';
+
+const { lang, path, overview } = docPage(Astro.locals.starlightRoute);
+---
+<div class:list={['docs', { reading: !overview }]} {...await sharing(lang, path, Astro.site)}>
+  <slot name="header" />
+  {overview ? <slot /> :
+    <div class="reading-grid">
+      <aside class="doc-rail"><slot name="sidebar" /></aside>
+      <slot />
+      <Outline />
+    </div>}
+  {!overview && <CopyCommands/>}
+  <SearchDialog/>
+  <Support lang={lang} dialogOnly />
+</div>
+
+<script>
+  import '../../scripts/navigation';
+</script>

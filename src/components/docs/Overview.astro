@@ -1,0 +1,252 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, ChevronRight, Heart, MessageCircleQuestionMark, Search } from '@lucide/astro';
+import { base, home, links } from '../../lib/site';
+import { docPage, docSections } from '../../lib/docs';
+import horizon from '../../assets/docs/horizon-d.jpg';
+import mobileSky from '../../assets/docs/horizon-m.jpg';
+import start from '../../assets/docs/start.png';
+import join from '../../assets/docs/join.png';
+
+const route = Astro.locals.starlightRoute;
+const { en, root, lang, install, search, t } = docPage(route);
+const groups = docSections(route);
+const codey = root + 'providers/codey/';
+const shortcuts = [
+  { url: install, label: t.install, short: 'Install' },
+  { url: codey, label: en ? 'Set up Codey' : '配置 Codey' },
+  { url: root + 'connect/remote/', label: en ? 'Remote access' : '远程连接', short: 'Connect' },
+];
+const cards = [
+  {
+    url: install, title: en ? 'Get started' : '快速开始', art: start,
+    desc: en ? 'Install Y3 Code and start your first thread.' : '安装 Y3 Code，\n完成第一次编程任务。',
+    short: en ? 'Install Y3\u00a0Code and start a thread.' : '安装 Y3 Code，开始第一次会话。',
+    action: en ? 'Installation' : t.install,
+  },
+  {
+    url: codey, title: en ? 'Connect an agent' : '接入智能体',
+    desc: en ? 'Configure Codey, Claude Code or Codex.' : '用 Codey、Claude Code\n或 Codex 开始会话。',
+    short: en ? 'Set up Codey and other agents.' : '配置 Codey 和其他智能体。',
+    action: en ? 'Set up Codey' : '配置 Codey',
+  },
+  {
+    url: root + 'connect/gateway/', title: 'Y3 Connect', art: join,
+    desc: en ? 'Pair your devices with a self-hosted gateway.' : '用自托管网关连接电脑、\n手机和 MateTV。',
+    short: en ? 'Use your own gateway.' : '通过自托管网关连接多台设备。',
+    action: en ? 'Pair devices' : '连接指南',
+  },
+];
+const sky = await getImage({ src: mobileSky, format: 'webp', quality: 87 });
+---
+<div class="overview">
+  <picture aria-hidden="true">
+    <source media="(max-width: 600px)" srcset={sky.src} />
+    <Image src={horizon} format="webp" widths={[1100, 1600, 2304]} sizes="100vw" quality={87} alt="" loading="eager" fetchpriority="high"/>
+  </picture>
+  <div class="intro">
+    <h1 id="_top">Y3 Code <span>{t.docs}</span></h1>
+    <button class="search-trigger row" data-dialog="search" aria-haspopup="dialog" aria-label={search}>
+      <Search size={25} />
+      {en ? <><span class="long">Search guides, commands and settings…</span><span class="short">Search guides and commands…</span></> : '搜索指南、命令和设置…'}
+      <kbd data-shortcut>⌘ K</kbd>
+    </button>
+    <nav class="quick row" aria-label={en ? 'Shortcuts' : '常用'}>
+      <span>{en ? 'Shortcuts' : '常用'}</span>
+      {shortcuts.map(({url, label, short}) =>
+        <a href={url}>{en && short ? <><span class="long">{label}</span><span class="short">{short}</span></> : label}</a>
+      )}
+    </nav>
+  </div>
+  <nav class="featured" aria-label={en ? 'Featured guides' : '推荐指南'}>
+    {cards.map(({url, title, art, desc, short, action}) =>
+      <a href={url} class="guide-card">
+        <h2>{title}</h2>
+        <p class="long">{desc}</p><p class="short">{short}</p>
+        <span class="inline">{action}<ArrowRight size={17}/></span>
+        {art ? <Image class="art" src={art} width={300} format="webp" quality={94} alt="" loading="eager"/> :
+          <div class="art agents row" aria-hidden="true">
+            <img src={base + 'brand/claude.svg'} width="46" height="46" alt="" />
+            <img src={base + 'brand/codey.svg'} width="48" height="48" alt="" />
+            <img src={base + 'brand/codex.svg'} width="46" height="46" alt="" />
+          </div>}
+      </a>
+    )}
+  </nav>
+  <section id="browse">
+    <h2>{en ? 'Browse docs' : '浏览文档'}</h2>
+    <div class="topics">
+      {groups.map(({key, label, Icon, entries}) =>
+        <details open data-section={key}>
+          <summary class="row"><Icon size={21}/>{label}<ChevronDown class="chevron" size={17}/></summary>
+          <ul>
+            {entries.map(item =>
+              <li><a class="row" href={item.href}>
+                {item.href === codey ? (en ? 'Set up Codey' : '配置 Codey') : item.label}
+                <ChevronRight size={15}/>
+              </a></li>
+            )}
+          </ul>
+        </details>
+      )}
+    </div>
+  </section>
+  <footer class="row">
+    <div class="inline">
+      <MessageCircleQuestionMark size={21} />
+      {en ? 'Still have questions?' : '没找到答案？'}
+      <a class="inline link-accent" href={links.issues}>{en ? 'Ask on GitHub' : '在 GitHub 上提问'}<ArrowUpRight size={15}/></a>
+    </div>
+    <a class="inline" data-dialog="donate" href={home(lang) + '#support'} aria-haspopup="dialog"><Heart class="pink" size={17}/>{t.sponsor}</a>
+    <a href={links.github} class="short">GitHub</a>
+    <a href="#_top" class="short inline">{t.top}<ArrowUp size={15}/></a>
+  </footer>
+</div>
+<script>
+  const compact = matchMedia('(max-width: 760px)');
+  const topics = document.querySelectorAll<HTMLDetailsElement>('.topics details');
+  function layout() {
+    for (const topic of topics) {
+      topic.open = !compact.matches || topic.dataset.section === 'providers';
+      const button = topic.querySelector('summary')!;
+      button.tabIndex = compact.matches ? 0 : -1;
+      button.setAttribute('aria-disabled', String(!compact.matches));
+    }
+  }
+  for (const topic of topics) {
+    topic.querySelector('summary')!.addEventListener('click', e => {
+      if (!compact.matches) e.preventDefault();
+    });
+  }
+  layout();
+  compact.addEventListener('change', layout);
+</script>
+<style>
+  .overview { width: min(1200px, 100% - var(--edge) * 2); margin-inline: auto; }
+  picture { position: absolute; top: 0; left: 0; width: 100%; height: 650px; z-index: -1; }
+  picture img { width: 100%; height: 100%; object-fit: fill; }
+  .intro { max-width: 656px; margin: auto; padding-block: 61px 45px; }
+  h1 { font-size: 64px; line-height: 82px; letter-spacing: -.054em; font-weight: 685; text-align: center; }
+  h1 span { background: linear-gradient(145deg, #ffc0e5, #d1b4ff 56%, #a0e6fb); background-clip: text; color: transparent; }
+  .intro .search-trigger {
+    width: 100%; padding-inline: 22px 18px; height: 67px; border-radius: 19px; gap: 14px; margin-top: 30px;
+    font-size: 18px; color: #c6bcd9; box-shadow: 0 8px 28px #0b071f77, 0 -3px 34px #9c5aff28;
+    background: linear-gradient(135deg,#211a36,#18142a) padding-box,
+                linear-gradient(135deg,#dca7ff9c,#e4d4ff63,#99c6ff8c) border-box;
+    border-color: transparent;
+  }
+  .intro .search-trigger:hover { box-shadow: 0 0 0 1px var(--lilac), 0 8px 32px #8a45e63d; }
+  .quick { justify-content: center; margin-top: 10px; color: #f1ebff; font-size: 15px; font-weight: 500; }
+  .quick > span { color: #bfb1d6; font-weight: 400; margin-right: 20px; }
+  .quick a { line-height: 44px; }
+  .quick a + a::before { content: ''; display: inline-block; border-left: 1px solid #dacfff55; height: .85em; margin-inline: 18px; vertical-align: middle; }
+  .quick a:hover, .topics a:hover, footer a:hover { color: white; text-decoration: underline; text-underline-offset: .25em; }
+  .featured, .topics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 24px; }
+  .guide-card {
+    --tint: 190 137 255; --tone: var(--lilac); --surface: #1b142a, #37224d;
+    display: flex; flex-direction: column; align-items: flex-start; position: relative;
+    padding: 23px 26px; min-height: 188px; border: 1px solid rgb(var(--tint) / .35); border-radius: 23px;
+    background: radial-gradient(ellipse 33% 69% at 84% 51%, rgb(var(--tint) / .21), transparent), linear-gradient(36deg, var(--surface));
+  }
+  .guide-card:nth-child(2) { --tint: 233 126 197; --tone: #ffc0e0; --surface: #1c1428, #3d203c; }
+  .guide-card:nth-child(3) { --tint: 87 159 233; --tone: #9de9ff; --surface: #13192e, #192b49; }
+  .guide-card:hover { transform: translateY(-3px); box-shadow: 0 9px 30px rgb(var(--tint) / .13); border-color: rgb(var(--tint) / .7); }
+  .guide-card h2 { font-size: 24px; letter-spacing: -.034em; font-weight: 640; line-height: 1.45; }
+  .guide-card h2:lang(en) { font-size: 23px; }
+  .guide-card p { margin-block: 8px 16px; font-size: 16px; line-height: 1.5; max-width: 62%; color: #d7cfe9; text-wrap: balance; }
+  .guide-card:nth-child(2) p { max-width: 57%; }
+  .guide-card > span { margin-top: auto; font-size: 15px; font-weight: 590; color: var(--tone); min-height: 28px; }
+  .art { position: absolute; width: 32%; height: auto; right: 3.5%; top: 50%; transform: translateY(-50%); }
+  .guide-card:last-child .art { width: 34%; }
+  .agents { justify-content: center; width: 36%; right: 3.7%; }
+  .agents img { width: 33%; height: auto; border-radius: 24%; padding: 5%; box-shadow: 0 7px 12px #0c041e59; }
+  .agents img:first-child { transform: rotate(-12deg); background: #ffe9dd; }
+  .agents img:nth-child(2) { padding: 0; margin-inline: -4%; width: 36%; z-index: 1; transform: translateY(-12%); }
+  .agents img:last-child { transform: rotate(12deg); background: #101524; filter: invert(1); }
+  #browse { margin-top: 66px; }
+  #browse h2 { font-size: 31px; line-height: 44px; letter-spacing: -.036em; font-weight: 650; }
+  .topics { position: relative; margin-top: 27px; }
+  .topics details { min-width: 0; position: relative; padding-block: 9px 20px; }
+  .topics details[data-section="workspace"] { order: -1; }
+  .topics details:nth-child(n+4) { padding-top: 22px; }
+  .topics details:nth-child(4)::before { content: ''; height: 1px; width: calc(300% + 48px); background: var(--divider); position: absolute; top: 0; }
+  summary { list-style: none; gap: 16px; min-height: 40px; font-size: 19px; font-weight: 590; letter-spacing: -.018em; color: #f1ebff; }
+  summary[aria-disabled="true"] { cursor: default; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg:first-child), footer div :global(svg:first-child) { color: var(--lilac); }
+  :is([data-section="settings"],[data-section="providers"]) summary :global(svg:first-child) { color: var(--pink); }
+  :is([data-section="devices"],[data-section="connect"]) summary :global(svg:first-child) { color: var(--cyan); }
+  ul { margin: 9px 0 0 37px; }
+  li a { min-height: 42px; font-size: 16px; line-height: 1.5; color: #d1c9df; justify-content: space-between; }
+  footer { margin-top: 20px; border-top: 1px solid var(--divider); padding: 20px 0 40px; justify-content: space-between; font-weight: 500; }
+  footer div { gap: .7em; }
+  footer a { min-height: 44px; }
+  footer a.inline { font-size: 15px; }
+  .short, .topics :global(.chevron), li :global(svg) { display: none; }
+  @media (min-width: 1260px) {
+    .guide-card p.long:lang(zh) { white-space: pre-line; text-wrap: pretty; }
+  }
+  @media (min-width: 1770px) { picture { height: min(42vw, 810px); } }
+  @media (min-width: 761px) and (max-width: 1130px) {
+    .featured, .topics { column-gap: 15px; }
+    .guide-card { padding: 20px 17px; }
+    .guide-card p { font-size: 15px; }
+    .guide-card h2, .guide-card h2:lang(en) { font-size: 20px; }
+    .topics details:nth-child(4)::before { width: calc(300% + 30px); }
+    summary { gap: 10px; font-size: 17px; }
+    ul { margin-left: 31px; }
+    li a { font-size: 15px; }
+  }
+  @media (min-width: 761px) and (max-width: 900px) {
+    .guide-card p.long { display: none; }
+    .guide-card p.short { display: block; font-size: 14px; }
+    .guide-card { min-height: 190px; }
+  }
+  @media (max-width: 760px) {
+    picture { height: 442px; }
+    .overview { max-width: 530px; }
+    .intro { padding-block: 42px 37px; }
+    h1 { font-size: clamp(33px, 10vw, 44px); line-height: 55px; }
+    .intro .search-trigger { margin-top: 26px; font-size: 15px; height: 55px; border-radius: 16px; gap: 11px; padding-inline: 16px 8px; }
+    .intro .search-trigger :global(svg) { width: 21px; }
+    .short, .topics :global(.chevron), li :global(svg) { display: inline-flex; }
+    .long, kbd { display: none; }
+    .quick { font-size: 13px; margin-top: 4px; white-space: nowrap; }
+    .quick > span { margin-right: 16px; }
+    .quick a + a::before { margin-inline: clamp(8px,3vw,13px); }
+    .featured, .topics { grid-template-columns: 100%; }
+    .featured { gap: 13px; }
+    .guide-card { min-height: 118px; padding: 13px 19px; border-radius: 20px; }
+    .guide-card h2, .guide-card h2:lang(en) { font-size: 19px; line-height: 30px; }
+    .guide-card p { font-size: 14.5px; margin-block: 4px 6px; max-width: 71%; }
+    .guide-card p:lang(en) { font-size: 14px; }
+    .guide-card:nth-child(2) p { max-width: 66%; }
+    .guide-card > span { font-size: 14px; line-height: 28px; }
+    .art { width: min(23%, 88px); }
+    .guide-card:last-child .art { width: min(24%, 95px); }
+    .agents { width: min(29%, 116px); }
+    #browse { margin-top: 44px; }
+    #browse h2 { font-size: 26px; }
+    .topics { margin-top: 15px; }
+    .topics details[data-section="workspace"] { order: 0; }
+    .topics details, .topics details:nth-child(n+4) { border-top: 1px solid var(--divider); padding: 0; }
+    .topics details:nth-child(4)::before { display: none; }
+    summary { font-size: 17px; min-height: 64px; }
+    summary :global(.chevron) { color: var(--muted); margin-left: auto; }
+    details[open] summary :global(.chevron) { transform: rotate(180deg); }
+    ul { margin-block: -2px 12px; }
+    li a { min-height: 44px; padding: 6px 8px 6px 0; gap: 8px; }
+    li :global(svg) { color: var(--muted); }
+    footer { padding: 11px 0 28px; margin-top: 38px; flex-wrap: wrap; font-size: 15px; }
+    footer div { width: 100%; flex-wrap: wrap; }
+    footer a.short { align-items: center; }
+  }
+  @media (max-width: 370px) {
+    .quick > span { display: none; }
+    .intro .search-trigger { font-size: 14px; }
+    .guide-card { padding-inline: 14px; }
+    .guide-card p { font-size: 14px; }
+    footer, footer a.inline { font-size: 13px; }
+    footer div { gap: 6px; }
+  }
+</style>

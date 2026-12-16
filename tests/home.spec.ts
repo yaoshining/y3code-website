@@ -113,7 +113,7 @@ test('减少动态效果时禁用工作台动画，正常模式下滚动到比�
   await expect(page.locator('#compare-title')).toHaveCSS('opacity', '1');
 });
 
-test('移动端菜单、捐赠预留、Codey 无链接以及跨区块切换语言', async ({ page }) => {
+test('移动端菜单、赞助弹窗、Codey 无链接以及跨区块切换语言', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const menu = page.locator('#menu');
@@ -124,7 +124,7 @@ test('移动端菜单、捐赠预留、Codey 无链接以及跨区块切换语�
   await menu.locator('[data-dialog="donate"]').click();
   await expect(menu).toBeHidden();
   await expect(page.locator('#donate')).toBeVisible();
-  await expect(page.locator('#donate .pill')).toBeDisabled();
+  await expect(page.getByRole('img', { name: 'Y3 Code 微信赞赏码' })).toBeVisible();
   await page.locator('#donate [data-close]').click();
   await page.getByRole('button', { name: '打开菜单' }).click();
   await menu.getByText('Y3 Connect').click();
@@ -138,6 +138,56 @@ test('移动端菜单、捐赠预留、Codey 无链接以及跨区块切换语�
 });
 
 for (const locale of ['/', '/en/']) {
+  test('首页、导航和页尾的赞助通道及原图下载：' + locale, async ({ page }) => {
+    await page.goto(locale);
+    const actions = page.locator('#support .actions');
+    const panel = page.locator('#donate');
+    const wechat = actions.locator('[data-dialog=donate]');
+    const qr = '/support/wechat.png';
+    const afdian = 'https://ifdian.net/a/yaoshining';
+    const kofi = 'https://ko-fi.com/yaoshining';
+    await expect(actions.locator('.pill')).toHaveAttribute('href', locale === '/' ? qr : kofi);
+    await expect(wechat).toHaveAttribute('href', qr);
+    await wechat.click();
+    await expect(panel).toBeVisible();
+    for (const scope of [actions, panel]) {
+      for (const href of [afdian, kofi]) {
+        const link = scope.locator(`a[href="${href}"]`);
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      }
+    }
+    await expect(panel.locator('.star')).toHaveAttribute('href', 'https://github.com/yaoshining/y3code');
+    const code = panel.locator('figure img');
+    await expect(code).toHaveAttribute('src', qr);
+    await expect(code).toHaveJSProperty('naturalWidth', 512);
+    const download = page.waitForEvent('download');
+    await panel.locator('a[download]').click();
+    const file = await download;
+    expect(file.url()).toBe(new URL(qr, page.url()).href);
+    expect(file.suggestedFilename()).toBe('Y3-Code-WeChat.png');
+    expect(await file.failure()).toBeNull();
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(wechat).toBeFocused();
+
+    await page.locator('header .wide [data-dialog=donate]').click();
+    await expect(panel).toBeVisible();
+    await panel.locator('[data-close]').click();
+    await page.locator('footer [data-dialog=donate]').click();
+    await expect(panel).toBeVisible();
+    for (const [width, height] of [[320, 568], [390, 844], [621, 700], [768, 960], [1440, 900]] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(code).toBeInViewport({ ratio: 1 });
+      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+      for (const link of await panel.locator('.sponsor-link').all()) {
+        await expect(link).toHaveCSS('display', 'flex');
+        await expect(link).toBeInViewport({ ratio: 1 });
+      }
+    }
+  });
+
   test('安装指南和语言互链：' + locale, async ({ page }) => {
     await page.goto(locale);
     await page.locator('#download .guide').click();
@@ -174,6 +224,8 @@ test('关闭 JavaScript 时保留正文、源码和双语链接', async ({ brows
   await page.locator('.primary').click();
   await expect(page).toHaveURL(/#download$/);
   await expect(page.locator('#download a[href$="#run-from-source"]').last()).toBeVisible();
+  await expect(page.locator('#support [data-dialog=donate]')).toHaveAttribute('href', '/support/wechat.png');
+  await expect(page.locator('#support .actions a[target=_blank]')).toHaveCount(2);
   await page.locator('summary').click();
   await page.locator('.locale a[lang=en]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

@@ -11,7 +11,7 @@ for (const dialog of panels) {
 document.addEventListener('click', e => {
   if (!(e.target instanceof Element) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   const trigger = e.target.closest<HTMLElement>('a, button');
-  if (!trigger) return;
+  if (!trigger || trigger.hasAttribute('download')) return;
 
   const { lang, dialog } = trigger.dataset;
   if (lang && trigger instanceof HTMLAnchorElement) {

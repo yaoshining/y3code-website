@@ -37,11 +37,11 @@ const items = [
         )}
       </div>
     </details>
-    <a href="#support" data-dialog="donate" class="inline text-link"><Heart class="pink" size="1.18em" />{t.sponsor}</a>
+    <a href="#support" data-dialog="donate" aria-haspopup="dialog" class="inline text-link"><Heart class="pink" size="1.18em" />{t.sponsor}</a>
     <a href={links.github} class="inline text-link"><BrandIcon name="github" />GitHub<ArrowUpRight size="1em"/></a>
   </div>
   <div class="compact row">
-    <a href="#support" data-dialog="donate" aria-label={t.sponsor} class="pink"><Heart size={20} /></a>
+    <a href="#support" data-dialog="donate" aria-haspopup="dialog" aria-label={t.sponsor} class="pink"><Heart size={20} /></a>
     <a href={home(next)} class="inline" data-lang={next} lang={next}><Globe size={18}/>{en ? '中文' : 'EN'}</a>
     <button type="button" data-dialog="menu" aria-label={t.menu} aria-haspopup="dialog"><Menu size={24}/></button>
   </div>
@@ -60,7 +60,7 @@ const items = [
         {href.startsWith('#') ? <ChevronRight size={18}/> : <ArrowUpRight size={18}/>}
       </a>
     )}
-    <a href="#support" class="menu-row row" data-dialog="donate">
+    <a href="#support" class="menu-row row" data-dialog="donate" aria-haspopup="dialog">
       <Heart size={20} class="pink"/>{t.sponsor}<ChevronRight size={18}/>
     </a>
   </nav>

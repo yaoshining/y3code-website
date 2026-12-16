@@ -24,16 +24,21 @@ pnpm test:e2e
 pnpm preview
 ```
 
-浏览器测试在独立端口启动预览，使用最近一次构建的 `dist/`。默认用未配置捐赠和 Codey 官网的预览环境测试。生产构建前，先在构建进程的环境中设置正式站点地址。
+浏览器测试在独立端口启动预览，使用最近一次构建的 `dist/`。默认用未配置 Codey 官网的预览环境测试。生产构建前，先在构建进程的环境中设置正式站点地址。
 
 | 环境变量 | 用途 |
 | --- | --- |
 | `SITE_URL` | 正式站点的完整源地址，含协议。由 Astro 配置在构建时从进程环境读取，生成 canonical、双语 hreflang、分享图绝对地址与站点地图。预览环境留空，页面标记为 noindex。 |
-| `PUBLIC_DONATE_URL` | 经确认的 HTTPS 捐赠页面。留空时弹窗仅展示说明和 GitHub 贡献入口。 |
 | `PUBLIC_CODEY_URL` | Codey 官网的 HTTPS 地址。留空时显示「即将上线」，不影响使用文档。 |
 | `EDGEONE_PREVIEW_ASSET_PREFIX` | 由平台在需要子路径预览时注入。普通根域部署不设置。 |
 
 `PUBLIC_*` 变量会进前端，不能存放密钥。以上配置修改后均需重新构建。
+
+## 赞助入口
+
+中英文首页、导航与页尾共用 `src/components/Support.astro`。中文版优先显示微信赞赏，英文版优先显示 Ko-fi。爱发电和 Ko-fi 直接链接到维护者主页，地址与微信赞赏码路径统一在 `src/lib/site.ts` 维护。官网不接收支付信息。
+
+更换 `public/support/wechat.png` 时保留完整码面和四周白边，使用无损 PNG。上线前用微信核对收款人，并检查两个外链的目标账号。微信赞赏与下方的微信分享签名服务相互独立。
 
 ## 微信分享
 
@@ -49,7 +54,7 @@ pnpm preview
 - 安装指南：`src/content/install/{zh,en}.md`，通过 Astro Content Collections 生成页面。
 - 下载目录：`src/lib/downloads.ts` 只识别 `yaoshining/y3code` 的桌面安装包。优先使用非草稿、非预发布的 Release；没有匹配的正式版时才读取两个 Y3 Actions 工作流的成功构建。开发包需登录 GitHub，通常只保留 7 天。
 - `src/lib/snapshot.ts` 在构建时获取可用安装包，将最近的结果缓存在本地 `.astro/`。访问下载区或打开选择器时，浏览器会按需刷新过期的目录，使用 GitHub 公共 API，不带登录凭据。缺少对应构建时改为源码入口。
-- 视觉素材：`src/assets/` 由 Astro 与 Sharp 生成多个尺寸的 WebP；品牌 SVG 和分享图位于 `public/`。
+- 视觉素材：`src/assets/` 由 Astro 与 Sharp 生成多个尺寸的 WebP；品牌图标和分享图位于 `public/`。赞助入口使用[微信图标（Simple Icons）](https://simpleicons.org/?q=wechat)、[爱发电图标](https://static1.afdiancdn.com/static/img/icons/apple-touch-icon-152x152.png)和 [Ko-fi 标志](https://storage.ko-fi.com/cdn/logomarkLogo.png)。
 
 ## EdgeOne Makers
 

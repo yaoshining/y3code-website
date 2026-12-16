@@ -1,15 +1,20 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowUpRight, Heart, X } from '@lucide/astro';
+import { ArrowUpRight, Download, X } from '@lucide/astro';
 import heart from '../assets/heart.png';
 import halo from '../assets/halo.jpg';
-import { labels, links, type Lang } from '../lib/site';
+import { base, labels, links, type Lang } from '../lib/site';
 import BrandIcon from './BrandIcon.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = labels[lang];
 const en = lang === 'en';
+const wechat = { label: en ? 'WeChat' : '微信赞赏', href: links.wechat, logo: null };
+const afdian = { label: en ? 'Afdian' : '爱发电', href: links.afdian, logo: base + 'brand/afdian.png' };
+const kofi = { label: 'Ko-fi', href: links.kofi, logo: base + 'brand/kofi.png' };
+const channels = en ? [kofi, afdian, wechat] : [wechat, afdian, kofi];
+const save = en ? 'Save WeChat tip code' : '保存微信赞赏码';
 ---
 <section id="support" aria-labelledby="support-title">
   <div class="wrapper">
@@ -20,35 +25,59 @@ const en = lang === 'en';
     <div class="support-copy">
       <h2 class="section-title" id="support-title">{t.support}</h2>
       <p class="body-copy">
-        {en ? 'If Y3 Code helps you build, consider a donation to support ongoing development and maintenance.'
-          : <>如果 Y3 Code 帮到了你，欢迎捐赠，支持项目持续开发和维护。<br class="desktop"/><span class="desktop">你也可以在 GitHub 上提交问题或贡献代码。</span></>}
+        {en ? <>Your support helps me maintain Y3&nbsp;Code.<br class="desktop"/> You can also <a href={links.issues}>report a bug</a> or <a href={links.github}>contribute on GitHub</a>.</>
+          : <>赞助让我有更多时间维护 Y3 Code。<br/>也欢迎到 GitHub <a href={links.issues}>反馈问题</a>或<a href={links.github}>贡献代码</a>。</>}
       </p>
       <div class="row actions">
-        <button class="pill" type="button" data-dialog="donate" aria-haspopup="dialog">
-          <Heart/>{t.donate}
-        </button>
-        <a class="inline text-link" href={links.github}><BrandIcon name="github"/>{t.contribute}</a>
+        {channels.map(({ label, href, logo }, index) => {
+          const classes = index === 0 ? 'pill' : 'inline text-link';
+          return logo
+            ? <a class={classes} href={href} target="_blank" rel="noopener noreferrer">
+                <img class="logo" src={logo} alt="" width="24" height="24" loading="lazy"/>
+                {label}<ArrowUpRight size="1em"/>
+              </a>
+            : <a class={classes} href={href} data-dialog="donate" aria-haspopup="dialog">
+                <BrandIcon name="wechat"/>{label}
+              </a>;
+        })}
       </div>
     </div>
   </div>
 </section>
 
-<dialog id="donate" aria-labelledby="donate-title">
-  <button class="close" data-close aria-label={t.close}><X size={18}/></button>
-  <Image src={heart} width={380} quality={93} alt="" format="webp"/>
-  <h2 id="donate-title">{t.support}</h2>
-  <p>
-    {en ? <>Your donation helps us maintain Y3 Code<br/>and build new features. Thank you!</>
-        : <>你的捐赠将用于 Y3 Code 的开发和维护。<br/>谢谢你支持这个开源项目。</>}
-  </p>
-  {links.donate
-    ? <a class="pill" href={links.donate} target="_blank" rel="noopener noreferrer">
-        {en ? 'Continue to donate' : '前往捐赠页'}<ArrowUpRight />
-      </a>
-    : <button class="pill" type="button" disabled>{en ? 'Donations coming soon' : '捐赠通道即将开放'}</button>}
-  <a class="text-link link-accent inline" href={links.github}>
-    {en ? 'Contribute on GitHub' : '在 GitHub 上参与贡献'}
-  </a>
+<dialog id="donate" aria-labelledby="donate-title" aria-describedby="donate-description">
+  <button class="close" type="button" data-close aria-label={t.close}><X size={18}/></button>
+  <div class="intro row">
+    <Image src={heart} width={160} quality={93} alt="" format="webp"/>
+    <div>
+      <h2 id="donate-title">{t.support}</h2>
+      <p id="donate-description">
+        {en ? 'Thank you for supporting my work.' : '谢谢你支持这个开源项目。'}
+      </p>
+    </div>
+  </div>
+  <div class="choices">
+    {channels.map(channel => channel.logo
+      ? <a href={channel.href} class="sponsor-link row" target="_blank" rel="noopener noreferrer">
+          <img class="logo" src={channel.logo} alt="" width="40" height="40" loading="lazy"/>
+          <span>{channel.label}<small>{channel.href.replace('https://', '')}</small></span>
+          <ArrowUpRight size={18}/>
+        </a>
+      : <figure>
+          <img class="code" src={channel.href} width="512" height="512" loading="lazy"
+            alt={en ? 'WeChat tip code for Y3 Code' : 'Y3 Code 微信赞赏码'}/>
+          <figcaption class="row">
+            <span class="inline"><BrandIcon name="wechat"/>{en ? 'Scan with WeChat' : '微信扫码或长按识别'}</span>
+            <a class="save" href={channel.href} download="Y3-Code-WeChat.png" title={save} aria-label={save}>
+              <Download size={18}/>
+            </a>
+          </figcaption>
+        </figure>
+    )}
+    <a class="inline text-link star" href={links.github} target="_blank" rel="noopener noreferrer">
+      <BrandIcon name="github"/>{en ? 'Star on GitHub' : '在 GitHub 上点个 Star'}
+    </a>
+  </div>
 </dialog>
 
 <style>
@@ -65,32 +94,73 @@ const en = lang === 'en';
   .heart { margin-right: 4.9%; width: 32.25%; height: auto; }
   .support-copy { width: 58%; margin: -2% 0 0 .55%; }
   .body-copy { margin-top: 1.16em; max-width: 33em; }
-  .actions { gap: 1.95em; margin-top: 2.15em; font-size: clamp(17px, 1.22vw, 19.5px); }
-  .pill { background: var(--pearl); }
-  .actions .pill { padding: 0 1.62em; }
-  .actions :global(svg) { width: 1.2em; height: 1.2em; }
-  dialog {
-    width: 508px; padding: 25px 48px 29px; text-align: center;
-    background: radial-gradient(ellipse 54% 28% at 50% 21%, #bb51ff3b, transparent), var(--popover);
+  .body-copy a { color: var(--lilac); text-decoration: underline #c2adff75; text-underline-offset: .23em; white-space: nowrap; }
+  .body-copy a:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .actions { gap: clamp(22px, 2.5vw, 40px); margin-top: 2em; font-size: clamp(16px, 1.22vw, 19.5px); }
+  .actions .pill { background: var(--pearl); font-size: inherit; padding: 0 1.48em; }
+  .actions :global(.brand-icon) { width: 1.36em; height: 1.36em; }
+  .actions .text-link :global(.brand-icon), figcaption :global(.brand-icon) { color: var(--ready); }
+  .logo { flex: none; object-fit: contain; border-radius: 25%; }
+  .actions .logo { width: 1.35em; height: 1.35em; }
+  .text-link :global(svg) { margin-left: -.25em; color: var(--muted); }
+  dialog { width: 598px; padding: 28px 32px 20px; }
+  .intro { gap: 16px; padding-right: 34px; }
+  .intro img { width: 68px; height: auto; }
+  .intro h2 { font-size: 29px; letter-spacing: -.04em; font-weight: 650; }
+  .intro p { font-size: 15px; color: var(--copy); line-height: 1.5; margin-top: 6px; }
+  .choices {
+    display: grid; grid-template-columns: 212px 1fr; grid-template-rows: 1fr 1fr auto;
+    gap: 14px 26px; margin-top: 26px;
   }
-  dialog img { width: 164px; height: auto; margin-inline: auto; }
-  dialog h2 { font-size: 34px; letter-spacing: -.044em; margin: 12px 0 15px; font-weight: 650; }
-  dialog p { font-size: 17px; line-height: 1.67; color: var(--copy); }
-  dialog .pill { width: 100%; font-size: 17px; min-height: 55px; margin: 28px auto 10px; }
-  dialog .pill:disabled { opacity: .76; }
+  .choices:lang(en) { grid-template-columns: 1fr 212px; }
+  figure { grid-area: 1 / 1 / 4 / 2; }
+  figure:lang(en) { grid-column: 2; }
+  .code { display: block; width: 100%; height: auto; border-radius: 18px; }
+  figcaption { justify-content: space-between; font-size: 14px; color: var(--copy); padding-left: 5px; margin-top: 3px; }
+  .save { display: grid; place-items: center; width: 44px; height: 44px; color: var(--lilac); border-radius: 50%; }
+  .save:hover { background-color: #ffffff0d; }
+  .sponsor-link {
+    padding: 0 17px; background: #e1ceff0e; gap: 14px; border-radius: 16px;
+    font-size: 18px; font-weight: 620; letter-spacing: -.02em;
+  }
+  .sponsor-link small { display: block; margin-top: 5px; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .sponsor-link :global(svg) { margin-left: auto; color: var(--lilac); }
+  .sponsor-link:hover { background-color: #e1ceff1b; }
+  .sponsor-link:active { transform: scale(.98); }
+  .star { justify-self: center; font-size: 15px; color: var(--copy); }
   @media (max-width: 760px) {
     .wrapper { display: block; padding: 0 0 81px; text-align: center; }
     .art { position: relative; justify-content: center; width: 100%; height: clamp(234px, 67vw, 295px); background-image: radial-gradient(ellipse 68% 50% at 50% 50%, #d34bee3d, transparent); }
     .heart { margin: 0 0 0 2%; width: min(59vw, 260px); }
     .halo { width: max(155vw,600px); left: 50%; transform: translateX(-50%); mask-image: linear-gradient(transparent 8%,black 37% 60%,transparent); }
     .support-copy { margin: .5em auto 0; width: 100%; }
-    .actions { justify-content: center; gap: 1.45em; font-size: clamp(14px, 4.1vw, 17px); margin-top: 1.83em; }
+    .actions { justify-content: center; font-size: 16px; margin-top: 1.6em; }
     .body-copy { text-wrap: balance; margin: 1em auto 0; }
-    dialog { width: 346px; padding: 20px 15px 21px; }
-    dialog img { width: 124px; }
-    dialog h2 { font-size: 26px; margin: 3px 0 9px; }
-    dialog p { font-size: clamp(13px, 3.65vw, 15px); }
-    dialog .pill { font-size: 15px; min-height: 49px; margin: 22px 0 5px; max-width: 294px; }
-    dialog .text-link { font-size: 14px; }
+  }
+  @media (max-width: 620px) {
+    dialog { width: 390px; padding: 24px 20px 12px; }
+    .intro { gap: 10px; padding: 0; }
+    .intro img { width: 48px; }
+    .intro h2 { font-size: clamp(20px, 6vw, 23px); padding-right: 22px; }
+    .intro p { font-size: 14px; margin-top: 5px; text-wrap: balance; }
+    .choices, .choices:lang(en) { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; gap: 10px; margin-top: 20px; }
+    figure, figure:lang(en) { grid-area: auto / 1 / auto / -1; width: min(100%, 212px); justify-self: center; }
+    .code { width: clamp(178px, 26dvh, 212px); margin-inline: auto; }
+    figcaption { margin-top: 1px; }
+    .sponsor-link { font-size: 16px; justify-content: center; gap: 8px; min-height: 54px; padding: 0 6px; border-radius: 14px; }
+    .sponsor-link .logo { width: 24px; height: 24px; }
+    .sponsor-link small { display: none; }
+    .sponsor-link :global(svg) { margin-left: 0; width: 16px; }
+    .star { grid-column: 1/-1; font-size: 14px; }
+  }
+  @media (max-width: 450px) {
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+    .actions .pill { grid-column: 1/-1; }
+    .actions .text-link { justify-content: center; }
+  }
+  @media (max-width: 345px) {
+    .body-copy { font-size: 15px; }
+    .intro img { width: 38px; }
+    .sponsor-link { gap: 6px; font-size: 15px; }
   }
 </style>

@@ -19,7 +19,17 @@
 @media (min-width: 761px) {
   .christmas #connect .pill { background: #ffe2a7; }
 }
-.christmas #download { position: relative; isolation: isolate; background: none; }
+/* 挂钩在图高的 5% 处，对齐对比区的末条分隔线，松枝和挂饰完整垂下。 */
+.christmas #compare .wrapper { position: relative; }
+.christmas #compare .wrapper::before, .christmas #compare .wrapper::after {
+  content: ''; position: absolute; top: 100%; translate: 0 -5%; z-index: 1; pointer-events: none;
+  width: min(19%, 248px); aspect-ratio: 10 / 9; background: center / contain no-repeat;
+}
+.christmas #compare .wrapper::before { left: 0; background-image: url('../assets/christmas/sprig-bauble.webp'); }
+.christmas #compare .wrapper::after { right: 0; background-image: url('../assets/christmas/sprig-star.webp'); }
+.christmas #download {
+  position: relative; isolation: isolate; background: none; scroll-margin-top: clamp(64px, 6.5vw, 104px);
+}
 /* 星空向上延伸到对比区的留白，遮罩只作用于背景。 */
 .christmas #download::before {
   content: ''; position: absolute; inset: max(-5vw, -80px) 0 0; z-index: -1; pointer-events: none;
@@ -66,6 +76,10 @@
 @media (max-width: 760px) {
   .christmas #work { background-image: url('../assets/christmas/work-mobile.webp'); }
   .christmas #work::before { width: 128px; margin-bottom: 28px; }
+  .christmas #compare .wrapper::before { content: none; }
+  .christmas #compare .wrapper::after { width: min(28vw, 132px); }
+  .christmas #compare:lang(en) .wrapper::after { width: min(23vw, 92px); }
+  .christmas #download { scroll-margin-top: 52px; }
   .christmas #download::before { background-image: url('../assets/christmas/download-mobile.webp'); }
   .christmas #download-title { margin-left: 0; }
   .christmas #download-title::before, .christmas #download-title:lang(en)::after { display: none; }

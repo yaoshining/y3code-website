@@ -2,8 +2,6 @@
 .christmas {
   --gold: #ffcf69;
   --stars: url('../assets/christmas/stars.svg');
-  --holly-l: url('../assets/christmas/holly-l.webp');
-  --holly-r: url('../assets/christmas/holly-r.webp');
 }
 .christmas #work {
   background: url('../assets/christmas/work.webp') center / 100% 100% no-repeat;
@@ -21,12 +19,12 @@
 @media (min-width: 761px) {
   .christmas #connect .pill { background: #ffe2a7; }
 }
-.christmas #download {
-  --sprig: min(17.25vw, 276px);
-  background:
-    var(--holly-l) left 0 top calc(var(--sprig) * -.2) / var(--sprig) auto no-repeat,
-    var(--holly-r) right 0 top calc(var(--sprig) * -.2) / var(--sprig) auto no-repeat,
-    url('../assets/christmas/download.webp') center / 100% 100% no-repeat;
+.christmas #download { position: relative; isolation: isolate; background: none; }
+/* 星空向上延伸到对比区的留白，遮罩只作用于背景。 */
+.christmas #download::before {
+  content: ''; position: absolute; inset: max(-5vw, -80px) 0 0; z-index: -1; pointer-events: none;
+  background: url('../assets/christmas/download.webp') center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 21% 84%, transparent);
 }
 .christmas #download-title, .christmas .overview h1 { position: relative; width: fit-content; margin-inline: auto; }
 .christmas :where(#download-title, .overview h1)::before,
@@ -51,6 +49,8 @@
 .christmas .overview::before {
   content: ''; position: absolute; inset: 0 0 auto; height: 650px; z-index: -1;
   --sprig: clamp(110px, 50vw - 320px, 372px);
+  --holly-l: url('../assets/christmas/holly-l.webp');
+  --holly-r: url('../assets/christmas/holly-r.webp');
   background:
     var(--holly-l) left top var(--bar) / var(--sprig) auto no-repeat,
     var(--holly-r) right top var(--bar) / var(--sprig) auto no-repeat,
@@ -66,13 +66,7 @@
 @media (max-width: 760px) {
   .christmas #work { background-image: url('../assets/christmas/work-mobile.webp'); }
   .christmas #work::before { width: 128px; margin-bottom: 28px; }
-  .christmas #download {
-    --sprig: min(28vw, 132px);
-    background:
-      var(--holly-r) right -10px top -11px / var(--sprig) auto no-repeat,
-      url('../assets/christmas/download-mobile.webp') center / 100% 100% no-repeat;
-  }
-  .christmas #download:lang(en) { --sprig: min(17vw, 110px); }
+  .christmas #download::before { background-image: url('../assets/christmas/download-mobile.webp'); }
   .christmas #download-title { margin-left: 0; }
   .christmas #download-title::before, .christmas #download-title:lang(en)::after { display: none; }
   .christmas .lights { display: block; position: relative; }

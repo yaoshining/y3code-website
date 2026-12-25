@@ -38,10 +38,25 @@ pnpm preview
 | 环境变量 | 用途 |
 | --- | --- |
 | `SITE_URL` | 正式站点的完整源地址，含协议。由 Astro 配置在构建时从进程环境读取，生成 canonical、双语 hreflang、分享图绝对地址与站点地图。预览环境留空，页面标记为 noindex。 |
+| `PUBLIC_CHRISTMAS` | 默认为 `true`。设为 `false` 恢复常规官网和文档，工作台回到首屏。 |
+| `PUBLIC_SNOWFALL` | 默认为 `true`。设为 `false` 只关闭圣诞首屏飘雪和雪花按钮。 |
 | `PUBLIC_CODEY_URL` | Codey 官网的 HTTPS 地址。留空时显示「即将上线」，不影响使用文档。 |
 | `EDGEONE_PREVIEW_ASSET_PREFIX` | 由平台在需要子路径预览时注入。普通根域部署不设置。 |
 
 `PUBLIC_*` 变量会进前端，不能存放密钥。以上配置修改后均需重新构建。
+
+## 圣诞主题
+
+节后在发布环境设置 `PUBLIC_CHRISTMAS=false`，重新构建并发布即可。无需删素材或单独调整文档。只想本地检查常规版时，在项目根目录运行：
+
+```sh
+PUBLIC_CHRISTMAS=false pnpm build
+PUBLIC_CHRISTMAS=false pnpm test:e2e
+```
+
+主题开关在 `src/lib/site.ts`。首屏、短片和四层飘雪在 `src/components/Christmas.astro`、`Snowfall.astro`；其余页面的节日样式在 `src/styles/christmas.css`。素材位于 `src/assets/christmas/`，对应设计稿为 `design/Y3-Code-Christmas.fig`。
+
+飘雪遵循系统的「减少动态效果」设置。访客可点击首屏右下角的雪花，浏览器会记住选择。首屏离开视口、页面隐藏或弹窗打开时暂停飘雪。短片点击后才加载，禁用 JavaScript 时链接直接打开 MP4。
 
 ## 维护文档
 

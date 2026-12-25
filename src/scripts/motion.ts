@@ -27,7 +27,8 @@ media.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () =
     yPercent: -1.4, scale: 1, ease: 'none',
     scrollTrigger: { trigger: '#connect', start: 'top bottom', end: 'bottom top', scrub: .6 },
   });
-  gsap.fromTo('.art .heart', { yPercent: 6, rotation: -4 }, {
+  const heart = document.querySelector('.art .heart');
+  if (heart) gsap.fromTo(heart, { yPercent: 6, rotation: -4 }, {
     yPercent: -4, rotation: 1, ease: 'none',
     scrollTrigger: { trigger: '#support', start: 'top bottom', end: 'clamp(bottom center)', scrub: .6 },
   });

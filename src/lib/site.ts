@@ -1,4 +1,8 @@
 export type Lang = 'zh-CN' | 'en';
+// Both switches are resolved when Astro renders the static pages.
+export const christmas = (import.meta.env.PUBLIC_CHRISTMAS ?? 'true') === 'true';
+export const snowfall = christmas && (import.meta.env.PUBLIC_SNOWFALL ?? 'true') === 'true';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const home = (lang: Lang) => lang === 'en' ? base + 'en/' : base;
 export const docs = (lang: Lang, slug = '') => home(lang) + 'docs/' + (slug ? slug + '/' : '');

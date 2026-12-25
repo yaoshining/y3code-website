@@ -1,5 +1,6 @@
 ---
 import { docPage } from '../../lib/docs';
+import { christmas } from '../../lib/site';
 import { sharing } from '../../lib/sharing';
 import Support from '../Support.astro';
 import SearchDialog from './SearchDialog.astro';
@@ -8,7 +9,7 @@ import CopyCommands from './CopyCommands.astro';
 
 const { lang, path, overview } = docPage(Astro.locals.starlightRoute);
 ---
-<div class:list={['docs', { reading: !overview }]} {...await sharing(lang, path, Astro.site)}>
+<div class:list={['docs', { christmas, reading: !overview }]} {...await sharing(lang, path, Astro.site)}>
   <slot name="header" />
   {overview ? <slot /> :
     <div class="reading-grid">

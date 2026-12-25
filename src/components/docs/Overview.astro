@@ -1,7 +1,7 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, ChevronRight, Heart, MessageCircleQuestionMark, Search } from '@lucide/astro';
-import { base, home, links } from '../../lib/site';
+import { base, christmas, home, links } from '../../lib/site';
 import { docPage, docSections } from '../../lib/docs';
 import horizon from '../../assets/docs/horizon-d.jpg';
 import mobileSky from '../../assets/docs/horizon-m.jpg';
@@ -37,13 +37,13 @@ const cards = [
     action: en ? 'Pair devices' : '连接指南',
   },
 ];
-const sky = await getImage({ src: mobileSky, format: 'webp', quality: 87 });
+const sky = !christmas && await getImage({ src: mobileSky, format: 'webp', quality: 87 });
 ---
 <div class="overview">
-  <picture aria-hidden="true">
+  {sky && <picture aria-hidden="true">
     <source media="(max-width: 600px)" srcset={sky.src} />
     <Image src={horizon} format="webp" widths={[1100, 1600, 2304]} sizes="100vw" quality={87} alt="" loading="eager" fetchpriority="high"/>
-  </picture>
+  </picture>}
   <div class="intro">
     <h1 id="_top">Y3 Code <span>{t.docs}</span></h1>
     <button class="search-trigger row" data-dialog="search" aria-haspopup="dialog" aria-label={search}>

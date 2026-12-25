@@ -1,7 +1,7 @@
 ---
 import { ArrowUpRight, BookOpen, ChevronRight, Download, GitFork, Globe, Heart, Menu, PanelsTopLeft, RadioTower, X } from '@lucide/astro';
 import LocaleMenu from './LocaleMenu.astro';
-import { docs, home, labels, links, type Lang } from '../lib/site';
+import { christmas, docs, home, labels, links, type Lang } from '../lib/site';
 import Brand from './Brand.astro';
 import BrandIcon from './BrandIcon.astro';
 import CodeySite from './CodeySite.astro';
@@ -12,7 +12,7 @@ const t = labels[lang];
 const en = lang === 'en';
 const next = en ? 'zh-CN' : 'en';
 const items = [
-  { title: t.work, href: '#hero', icon: PanelsTopLeft },
+  { title: t.work, href: christmas ? '#work' : '#hero', icon: PanelsTopLeft },
   { title: 'Y3 Connect', href: '#connect', icon: RadioTower },
   { title: t.compare, href: '#compare', icon: GitFork },
   { title: t.download, href: '#download', icon: Download },

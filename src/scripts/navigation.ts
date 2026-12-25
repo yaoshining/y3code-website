@@ -31,6 +31,12 @@ document.addEventListener('click', e => {
     if (panel instanceof HTMLDialogElement) {
       e.preventDefault();
       panel.showModal();
+      const video = panel.querySelector('video');
+      if (video) {
+        // Reset playback and cancel any outstanding media requests.
+        panel.addEventListener('close', () => video.load(), { once: true });
+        void video.play().catch(() => { /* Native controls remain available. */ });
+      }
     }
   }
 });

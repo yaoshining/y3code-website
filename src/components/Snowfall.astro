@@ -1,0 +1,86 @@
+---
+import { Snowflake } from '@lucide/astro';
+import type { Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+---
+<div id="snowfall" aria-hidden="true" hidden>
+  <i></i><i></i><i></i><i></i>
+</div>
+<button type="button" aria-controls="snowfall" aria-label={en ? 'Snowfall' : '首页飘雪'}
+  data-on={en ? 'Turn on snowfall' : '开启飘雪'} data-off={en ? 'Turn off snowfall' : '关闭飘雪'} hidden>
+  <Snowflake size={19}/>
+</button>
+
+<script>
+  const snow = document.getElementById('snowfall');
+  const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="snowfall"]');
+  if (snow && toggle) {
+    const key = 'y3.snowfall';
+    try { snow.hidden = localStorage.getItem(key) === 'off'; } catch { snow.hidden = false; }
+    const update = () => {
+      toggle.setAttribute('aria-pressed', String(!snow.hidden));
+      toggle.title = snow.hidden ? toggle.dataset.on! : toggle.dataset.off!;
+    };
+    update();
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      snow.hidden = !snow.hidden;
+      update();
+      try { localStorage.setItem(key, snow.hidden ? 'off' : 'on'); } catch { /* Session only. */ }
+    });
+
+    let inView = false;
+    const sync = () => snow.classList.toggle('playing', inView && !document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(([entry]) => {
+      inView = !!entry?.isIntersecting;
+      sync();
+    }).observe(snow.parentElement!);
+  }
+</script>
+
+<style>
+  #snowfall {
+    position: absolute; inset: 0; pointer-events: none; overflow: clip;
+    mask: url('../assets/christmas/mask.webp') center / 100% 100% no-repeat;
+  }
+  /* 每张图只存一个循环。纵向移动一张图的高度，风向用独立的横向变换。 */
+  i {
+    position: absolute; inset: calc(-1 * var(--period)) -4.0625% 0;
+    background-size: 100% var(--period); background-repeat: repeat-y;
+    animation: fall 12s linear infinite, wind 12s cubic-bezier(.645,.045,.355,1) infinite;
+    animation-play-state: paused;
+  }
+  .playing i { animation-play-state: running; }
+  :global(body:has(dialog[open])) .playing i { animation-play-state: paused; }
+  i:nth-child(1) { --period: 25.375cqw; --drift: 1cqw; background-image: url('../assets/christmas/snow-1.webp'); }
+  i:nth-child(2) { animation-delay: 0s, -1.5s; --period: 42.375cqw; --drift: -1.35cqw; background-image: url('../assets/christmas/snow-2.webp'); }
+  i:nth-child(3) { animation-delay: 0s, -5s; --period: 65.75cqw; --drift: 2cqw; background-image: url('../assets/christmas/snow-3.webp'); }
+  i:nth-child(4) { animation-delay: 0s, -2.5s; --period: 87cqw; --drift: -2.75cqw; background-image: url('../assets/christmas/snow-4.webp'); }
+  @keyframes fall { to { translate: 0 var(--period); } }
+  @keyframes wind {
+    0%, 100% { transform: translateX(0); }
+    25%, 75% { transform: translateX(var(--drift)); }
+    50% { transform: translateX(calc(-.6 * var(--drift))); }
+  }
+  button {
+    position: absolute; right: max(12px, 2vw); bottom: 12px; width: 44px; height: 44px;
+    border-radius: 50%; display: grid; place-items: center; color: #fff8e9; background: #06102270;
+  }
+  button:hover, button:focus-visible { background: #092b46; color: var(--gold); }
+  button[aria-pressed=false]::after { content: ''; position: absolute; width: 22px; height: 2px; background: currentColor; rotate: 45deg; }
+  @media (max-width: 760px) {
+    #snowfall { mask-image: url('../assets/christmas/mask-mobile.webp'); }
+    i { left: -6.667%; right: -6.667%; }
+    i:nth-child(1) { --period: 77.95cqw; --drift: 2cqw; background-image: url('../assets/christmas/snow-1-mobile.webp'); }
+    i:nth-child(2) { --period: 130.26cqw; --drift: -2.7cqw; background-image: url('../assets/christmas/snow-2-mobile.webp'); }
+    i:nth-child(3) { --period: 202.31cqw; --drift: 4cqw; background-image: url('../assets/christmas/snow-3-mobile.webp'); }
+    i:nth-child(4) { --period: 267.69cqw; --drift: -5.4cqw; background-image: url('../assets/christmas/snow-4-mobile.webp'); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #snowfall, button { display: none; }
+  }
+</style>

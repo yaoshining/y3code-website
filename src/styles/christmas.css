@@ -1,0 +1,92 @@
+/* 只改变节日页面的装饰和主操作，保留工作台、对比区和弹窗的产品配色。 */
+.christmas {
+  --gold: #ffcf69;
+  --stars: url('../assets/christmas/stars.svg');
+  --holly-l: url('../assets/christmas/holly-l.webp');
+  --holly-r: url('../assets/christmas/holly-r.webp');
+}
+.christmas #work {
+  background: url('../assets/christmas/work.webp') center / 100% 100% no-repeat;
+  padding-top: clamp(42px, 4.4vw, 70px);
+}
+.christmas #work::before {
+  content: ''; display: block; margin: 0 auto clamp(32px, 2.9vw, 46px); width: min(17vw, 230px); height: 26px;
+  background: url('../assets/christmas/divider.svg') center / contain no-repeat;
+}
+.christmas #work .introduction { margin-top: 0; }
+.christmas #work .pill, .christmas #support .pill,
+.christmas #download .package.recommended[data-available="yes"] { background: var(--gold); }
+.christmas #work .pill:hover, .christmas #support .pill:hover,
+.christmas #download .package.recommended[data-available="yes"]:hover { background: #ffe2a7; box-shadow: none; }
+@media (min-width: 761px) {
+  .christmas #connect .pill { background: #ffe2a7; }
+}
+.christmas #download {
+  --sprig: min(17.25vw, 276px);
+  background:
+    var(--holly-l) left 0 top calc(var(--sprig) * -.2) / var(--sprig) auto no-repeat,
+    var(--holly-r) right 0 top calc(var(--sprig) * -.2) / var(--sprig) auto no-repeat,
+    url('../assets/christmas/download.webp') center / 100% 100% no-repeat;
+}
+.christmas #download-title, .christmas .overview h1 { position: relative; width: fit-content; margin-inline: auto; }
+.christmas :where(#download-title, .overview h1)::before,
+.christmas :where(#download-title, .overview h1)::after {
+  content: ''; position: absolute; top: 30%; right: calc(100% + .48em);
+  width: .5em; height: .5em; background: var(--stars) center / contain no-repeat;
+}
+.christmas :where(#download-title, .overview h1)::after { top: 6%; right: auto; left: calc(100% + .48em); }
+.christmas .lights { position: absolute; inset: 0; z-index: -1; }
+.christmas .lights img { display: block; width: min(100%, 1600px); height: 100%; margin: auto; object-fit: contain; }
+@media (min-width: 761px) and (max-width: 1050px) {
+  .christmas .lights::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 28%, #0c0b1699 52%, transparent 65%);
+  }
+}
+@media (min-width: 1601px) {
+  .christmas .lights img { mask-image: linear-gradient(90deg, transparent, black 8% 96%, transparent); }
+}
+
+/* 文档只用静态星光。阅读页不在正文两侧放装饰。 */
+.christmas .overview::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 650px; z-index: -1;
+  --sprig: clamp(110px, 50vw - 320px, 372px);
+  background:
+    var(--holly-l) left top var(--bar) / var(--sprig) auto no-repeat,
+    var(--holly-r) right top var(--bar) / var(--sprig) auto no-repeat,
+    url('../assets/christmas/docs.webp') center / 100% 100% no-repeat;
+}
+.docs.christmas .overview h1 span { background: none; color: var(--gold); }
+.christmas.reading { background: url('../assets/christmas/reading.webp') center var(--bar) / 100% 500px no-repeat; }
+@media (min-width: 390px) {
+  .christmas.reading .identity > a:last-child {
+    padding-right: 1.28em; background: var(--stars) right top .2em / .94em auto no-repeat;
+  }
+}
+@media (max-width: 760px) {
+  .christmas #work { background-image: url('../assets/christmas/work-mobile.webp'); }
+  .christmas #work::before { width: 128px; margin-bottom: 28px; }
+  .christmas #download {
+    --sprig: min(28vw, 132px);
+    background:
+      var(--holly-r) right -10px top -11px / var(--sprig) auto no-repeat,
+      url('../assets/christmas/download-mobile.webp') center / 100% 100% no-repeat;
+  }
+  .christmas #download:lang(en) { --sprig: min(17vw, 110px); }
+  .christmas #download-title { margin-left: 0; }
+  .christmas #download-title::before, .christmas #download-title:lang(en)::after { display: none; }
+  .christmas .lights { display: block; position: relative; }
+  .christmas .lights img { height: auto; aspect-ratio: 5/3; }
+  .christmas .lights + .wrapper { padding-top: 36px; }
+  .christmas .overview::before {
+    --sprig: min(24.6vw, 122px); height: 442px;
+    background:
+      var(--holly-l) left -7px top var(--bar) / var(--sprig) auto no-repeat,
+      var(--holly-r) right -7px top var(--bar) / var(--sprig) auto no-repeat,
+      url('../assets/christmas/docs-mobile.webp') center / 100% 100% no-repeat;
+  }
+  .christmas .overview h1::before { top: 76%; right: calc(100% + .22em); width: .36em; }
+  .christmas .overview h1::after { top: -4%; left: calc(100% + .22em); }
+  .docs.christmas #search { background: var(--night) url('../assets/christmas/reading.webp') top / 100% 285px no-repeat; }
+  .christmas #search::after { content: ''; height: 48px; background: var(--stars) center / 24px no-repeat; }
+}

@@ -1,0 +1,160 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { Download, Play, X } from '@lucide/astro';
+import echo from '../assets/christmas/echo.jpg';
+import portrait from '../assets/christmas/echo-mobile.jpg';
+import film from '../assets/christmas/echo-christmas.mp4?url';
+import subtitles from '../assets/christmas/echo-en.vtt?url';
+import { labels, snowfall, type Lang } from '../lib/site';
+import Header from './Header.astro';
+import Snowfall from './Snowfall.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const t = labels[lang];
+const title = en ? 'Who’s on call Christmas Eve?' : '圣诞夜，谁来值班？';
+const mobile = await getImage({ src: portrait, widths: [480, 780, 1170], quality: 88, format: 'webp' });
+---
+<section id="hero" aria-labelledby="christmas-title">
+  <Header lang={lang}/>
+  <div class="copy">
+    <h1 id="christmas-title" aria-label={title}>
+      <span>{en ? 'Who’s on call' : '圣诞夜，'}</span><br/>{en ? 'Christmas Eve?' : '谁来值班？'}
+    </h1>
+    {en ? <>
+      <p class="desktop">Meet Echo, a read-only assistant in Y3 Code Bots.<br/>It checks PRs at 8 pm and reports back in chat.</p>
+      <p class="mobile">Echo is a read-only Y3 Code bot.<br/>Every night at 8, it checks your PRs<br/>and reports back in chat.</p>
+    </> : <p>用 Y3 Code Bots 创建只读助手 Echo。<br/>每晚 8 点，它会检查 PR，把结果发回对话。</p>}
+    <div class="premiere row">
+      <a href={film} data-dialog="film" aria-haspopup="dialog" class="pill">
+        <Play fill="currentColor" stroke-width="1.6"/>
+        <span class="desktop">{en ? 'Watch the film' : '看圣诞短片'}</span>
+        <span class="mobile">{en ? 'Watch film' : '看短片'}</span>
+        <small>0:30</small>
+      </a>
+      <a href="#download" class="inline text-link">
+        <Download size="1.15em"/><span class="desktop">{t.get}</span><span class="mobile">{t.desktop}</span>
+      </a>
+    </div>
+  </div>
+  <div class="landscape">
+    <picture>
+      <source media="(max-width: 760px)" srcset={mobile.srcSet.attribute} sizes="100vw"/>
+      <Image src={echo} widths={[960, 1280, 1600, 1920, 2400, 2800]} sizes="min(100vw, 1920px)"
+        format="webp" quality={88} loading="eager" fetchpriority="high"
+        alt={en ? 'Echo pops out of a red gift box wearing blue headphones and a Santa hat.'
+          : '戴着蓝色耳机和圣诞帽的 Echo 从红色礼盒里探出头。'}/>
+    </picture>
+    {snowfall && <Snowfall lang={lang}/>}
+  </div>
+</section>
+
+<dialog id="film" aria-labelledby="film-title">
+  <div class="row">
+    <h2 id="film-title">{title}</h2>
+    <button type="button" data-close aria-label={t.close}><X/></button>
+  </div>
+  <video src={film} aria-labelledby="film-title" preload="none" playsinline controls width="1440" height="810">
+    <track kind="subtitles" src={subtitles} srclang="en" label="English" default={en}/>
+  </video>
+</dialog>
+
+<style>
+  #hero {
+    position: relative; isolation: isolate; overflow: clip; background: #010c1e; color: #fff8e9;
+    display: grid; align-items: start; container-type: inline-size;
+    width: min(100%, 1920px); margin-inline: auto; aspect-ratio: 1600 / 956;
+  }
+  #hero :global(.masthead), .copy { grid-area: 1 / 1; }
+  #hero :global(.masthead) { color: var(--ink); }
+  .landscape { position: absolute; inset: auto 0 0; z-index: -1; aspect-ratio: 1600 / 956; }
+  picture, picture img { display: block; width: 100%; height: 100%; }
+  .copy { justify-self: start; margin: 12.875cqw 0 0 8.5cqw; }
+  h1 {
+    font-size: 6.875cqw; font-weight: 650; line-height: 1.127; letter-spacing: -.038em;
+    margin-left: -.055em; white-space: nowrap;
+  }
+  h1:lang(en) { font-size: 5.38cqw; font-weight: 700; line-height: 1.14; letter-spacing: -.066em; margin-top: 1.375cqw; }
+  h1 span { position: relative; }
+  h1 span::before, h1 span::after {
+    content: ''; position: absolute; width: 2.35cqw; height: 2.35cqw;
+    background: var(--stars) center / contain no-repeat; top: 9%; right: calc(100% + 1.35cqw);
+  }
+  h1 span::after { width: 3.25cqw; height: 3.25cqw; top: 28%; right: auto; left: 92%; }
+  h1:lang(en) span::after { left: 109%; }
+  p {
+    font-size: max(15px, 1.5cqw); line-height: 1.667; letter-spacing: -.017em;
+    margin-top: 2.125cqw; color: #f3f6ff;
+  }
+  p:lang(en) { font-size: max(14px, 1.438cqw); line-height: 1.74; letter-spacing: -.025em; margin-top: 2.8125cqw; }
+  .premiere { gap: 1.8em; margin-top: 3.3125cqw; font-size: max(14px, 1.25cqw); letter-spacing: -.02em; white-space: nowrap; }
+  .premiere:lang(en) { margin-top: 4.5cqw; }
+  .premiere .pill {
+    background: var(--gold); color: #08172d; font-size: inherit; min-height: max(48px, 4.125cqw);
+    padding: 0 1.45em; gap: .55em;
+  }
+  .premiere .pill:hover { background: #ffe2a7; box-shadow: none; }
+  .premiere small { color: #59451e; font-size: max(13px, .85em); font-weight: 500; margin-left: .45em; }
+  .premiere .text-link { font-weight: 600; }
+  .premiere .text-link:hover { color: var(--gold); }
+
+  #film { width: min(1152px, 90vw, (100dvh - 120px) * 16/9); max-height: 100dvh; border: none; border-radius: 0; background: none; box-shadow: none; color: #fff8e9; }
+  #film::backdrop { background: #010817e6; }
+  #film .row { justify-content: space-between; margin-bottom: 20px; gap: 10px; }
+  #film h2 { font-weight: 600; font-size: clamp(18px, 2.2vw, 32px); letter-spacing: -.03em; }
+  #film button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: #253348; }
+  #film button:hover { background: #374861; }
+  #film :focus-visible { outline-offset: -3px; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; border-radius: 17px; }
+  #film[open] video { background: #061022 url('../assets/christmas/film-poster.webp') center / cover no-repeat; }
+  video::cue { font-size: clamp(13px, 2.4vw, 28px); background-color: #010817de; }
+
+
+  @media (min-width: 1921px) {
+    #hero { mask-image: linear-gradient(90deg,transparent,black 5% 95%,transparent); }
+  }
+  @media (min-width: 761px) and (max-width: 960px) {
+    picture::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, #010c1e24 18%, #010c1eaa 45%, transparent 56%);
+    }
+    .copy { margin-left: 6cqw; }
+    .premiere:lang(en) .desktop { display: none; }
+    .premiere:lang(en) .mobile { display: inline; }
+    .premiere { gap: 1.2em; }
+    .premiere .pill { padding-inline: 1.1em; }
+  }
+  @media (max-width: 760px) {
+    #hero { aspect-ratio: auto; background: #03152d; padding-bottom: 101.54%; }
+    .landscape { aspect-ratio: 390 / 792; }
+    picture { mask-image: linear-gradient(transparent, black 8%); }
+    .copy { margin: clamp(94px, 27.18cqw, 120px) auto 0; text-align: center; }
+    h1 { font-size: min(14.87cqw, 76px); line-height: 1.12; letter-spacing: -.047em; margin: 0 0 0 .24em; }
+    h1:lang(en) { font-size: min(11.55cqw, 60px); line-height: 1.13; letter-spacing: -.065em; margin: 12px 0 0; }
+    h1 span::before, h1 span::after { width: .42em; height: .42em; right: calc(100% + .48em); top: 30%; }
+    h1 span::after, h1:lang(en) span::after { left: 105%; right: auto; top: 41%; transform: rotate(90deg); }
+    h1:lang(en) span::after { top: 28%; }
+    p, p:lang(en) { margin-top: 24px; font-size: clamp(14px, 4.1cqw, 19px); line-height: 1.625; }
+    p.mobile { display: block; }
+    .premiere, .premiere:lang(en) { margin-top: 34px; justify-content: center; font-size: clamp(14px, 4.1cqw, 18px); gap: 1.45em; }
+    .premiere:lang(en) { font-size: clamp(13px, 3.6cqw, 17px); margin-top: 33px; gap: 1.65em; }
+    .premiere .pill { min-height: 50px; padding-inline: 1.16em; gap: .38em; }
+    .premiere:lang(en) .pill { padding-inline: .95em; }
+    .premiere small { font-size: 13px; }
+    #film { max-width: 100%; width: 100%; }
+    #film::backdrop { background: #010817f4; }
+    #film .row { margin: 0 16px 12px; }
+    #film h2 { font-size: 20px; }
+    #film h2:lang(en) { font-size: clamp(16px, 4.6vw, 20px); }
+    #film button { width: 44px; height: 44px; }
+    video { border-radius: 0; }
+  }
+  @media (max-width: 360px) {
+    .premiere, .premiere:lang(en) { gap: 1em; }
+  }
+  @media (max-height: 550px) {
+    #film { width: min(100%, (100dvh - 76px) * 16/9); }
+    #film .row { margin-bottom: 8px; }
+  }
+</style>

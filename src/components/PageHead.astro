@@ -1,5 +1,6 @@
 ---
-import { base, labels, home, type Lang } from '../lib/site';
+import { base, christmas, labels, home, type Lang } from '../lib/site';
+import christmasStyles from '../styles/christmas.css?url';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 interface Props { lang: Lang; path?: string; title?: string; description?: string }
@@ -15,6 +16,7 @@ const poster = absolute(base + (lang === 'en' ? 'og-en.jpg' : 'og-zh.jpg'));
 <title>{title}</title>
 <link rel="icon" type="image/svg+xml" href={base + 'brand/y3.svg'}/>
 <link rel="preload" as="font" type="font/woff2" href={inter} crossorigin="anonymous" />
+{christmas && (!path || path.startsWith('docs/')) && <link rel="stylesheet" href={christmasStyles}/>}
 {Astro.site ? <>
   <link rel="canonical" href={canonical}/>
   <link rel="alternate" hreflang="zh-CN" href={absolute(home('zh-CN') + path)}/>

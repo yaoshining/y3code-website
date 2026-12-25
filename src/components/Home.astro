@@ -1,19 +1,21 @@
 ---
 import Page from '../layouts/Page.astro';
+import Christmas from './Christmas.astro';
 import Hero from './Hero.astro';
 import Connect from './Connect.astro';
 import Comparison from './Comparison.astro';
 import Downloads from './Downloads.astro';
 import Support from './Support.astro';
 import Footer from './Footer.astro';
-import { labels, type Lang } from '../lib/site';
+import { christmas, labels, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
 <Page lang={lang}>
-  <a class="skip" href="#intro">{labels[lang].skip}</a>
-  <main>
+  <a class="skip" href={christmas ? '#christmas-title' : '#intro'}>{labels[lang].skip}</a>
+  <main class:list={{ christmas }}>
+    {christmas && <Christmas lang={lang}/>}
     <Hero lang={lang}/>
     <Connect lang={lang}/>
     <Comparison lang={lang}/>

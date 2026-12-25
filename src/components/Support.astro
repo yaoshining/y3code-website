@@ -1,14 +1,19 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { ArrowUpRight, Download, X } from '@lucide/astro';
 import heart from '../assets/heart.png';
 import halo from '../assets/halo.jpg';
-import { base, labels, links, type Lang } from '../lib/site';
+import lights from '../assets/christmas/lights.jpg';
+import portrait from '../assets/christmas/lights-mobile.jpg';
+import { base, christmas, labels, links, type Lang } from '../lib/site';
 import BrandIcon from './BrandIcon.astro';
 
 interface Props { lang: Lang; dialogOnly?: boolean }
 const { lang, dialogOnly = false } = Astro.props;
 const t = labels[lang];
+const winter = christmas && !dialogOnly && await getImage({
+  src: portrait, widths: [480, 780, 1170], quality: 88, format: 'webp',
+});
 const en = lang === 'en';
 const wechat = { label: en ? 'WeChat' : '微信赞赏', href: links.wechat, logo: null };
 const afdian = { label: en ? 'Afdian' : '爱发电', href: links.afdian, logo: base + 'brand/afdian.png' };
@@ -17,11 +22,15 @@ const channels = en ? [kofi, afdian, wechat] : [wechat, afdian, kofi];
 const save = en ? 'Save WeChat tip code' : '保存微信赞赏码';
 ---
 {!dialogOnly && <section id="support" aria-labelledby="support-title">
+  {winter && <picture class="lights">
+    <source media="(max-width: 760px)" srcset={winter.srcSet.attribute} sizes="100vw"/>
+    <Image src={lights} widths={[960, 1280, 1600, 1920, 2400, 2880]} sizes="min(100vw, 1600px)" quality={88} format="webp" alt=""/>
+  </picture>}
   <div class="wrapper">
-    <div class="art" aria-hidden="true">
+    {!winter && <div class="art" aria-hidden="true">
       <Image class="halo" src={halo} widths={[720, 1152, 1680]} sizes="(max-width: 760px) max(155vw, 600px), min(108vw, 1680px)" format="webp" alt="" quality={82}/>
       <Image class="heart" src={heart} widths={[260, 380, 450, 600, 860]} sizes="(max-width: 760px) min(59vw, 260px), min(27vw, 427px)" format="webp" alt="" quality={93}/>
-    </div>
+    </div>}
     <div class="support-copy">
       <h2 class="section-title" id="support-title">{t.support}</h2>
       <p class="body-copy">

@@ -32,6 +32,81 @@ test('语言切换、当前语言状态和回访偏好', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
 });
 
+const christmas = (process.env.PUBLIC_CHRISTMAS ?? 'true') === 'true';
+const snowfall = christmas && (process.env.PUBLIC_SNOWFALL ?? 'true') === 'true';
+
+test('首页和文档共用主题开关，导航直达工作台', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveId(christmas ? 'christmas-title' : 'intro');
+  await expect(page.locator('.masthead')).toHaveCount(1);
+  await expect(page.locator('#film')).toHaveCount(christmas ? 1 : 0);
+  await expect(page.locator('#snowfall')).toHaveCount(snowfall ? 1 : 0);
+  await expect(page.locator('#support .lights')).toHaveCount(christmas ? 1 : 0);
+  await page.getByRole('link', { name: '工作台', exact: true }).click();
+  await expect(page.locator('#intro')).toBeInViewport();
+  await expect(page.locator('#workspace')).toBeInViewport();
+  await page.locator('.back').click();
+  await expect(page.locator('.masthead')).toBeInViewport();
+  for (const url of ['/docs/', '/en/docs/providers/codey/']) {
+    await page.goto(url);
+    await expect(page.locator('.docs.christmas')).toHaveCount(christmas ? 1 : 0);
+    if (christmas && url === '/docs/') {
+      await expect(page.locator('.overview h1 span')).toHaveCSS('color', 'rgb(255, 207, 105)');
+    }
+    await expect(page.locator('#snowfall')).toHaveCount(0);
+  }
+});
+
+if (christmas) {
+  test('圣诞短片按需加载，退出时停止并归还焦点，手机可直接跳转下载', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', request => { if (request.url().endsWith('.mp4')) requests.push(request.url()); });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/en/');
+    const opener = page.getByRole('link', { name: /Watch film/ });
+    const video = page.locator('#film video');
+    await expect(opener).toBeInViewport();
+    await expect(page.locator('[aria-controls=snowfall]')).toBeHidden();
+    expect(requests).toEqual([]);
+    await opener.click();
+    await expect(video).toBeInViewport({ ratio: 1 });
+    await expect(video.locator('track[default]')).toHaveAttribute('srclang', 'en');
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
+    if (await video.evaluate(el => (el as HTMLVideoElement).canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'))) {
+      await expect.poll(() => video.evaluate(el => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveJSProperty('currentTime', 0);
+    await page.locator('.premiere a[href="#download"]').click();
+    await expect(page.locator('#download-title')).toBeInViewport();
+  });
+}
+
+if (snowfall) {
+  test('飘雪跟随减少动态效果设置，记住手动开关，弹窗和离开首屏时暂停', async ({ page }) => {
+    await page.goto('/');
+    const flakes = page.locator('#snowfall i');
+    const toggle = page.getByRole('button', { name: '首页飘雪' });
+    await expect(flakes.first()).toBeHidden();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(flakes).toHaveCount(4);
+    await expect(flakes.first()).toHaveCSS('animation-play-state', 'running');
+    await toggle.click();
+    await page.reload();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(flakes.first()).toBeHidden();
+    await toggle.click();
+    await page.locator('.wide [data-dialog=donate]').click();
+    await expect(flakes.first()).toHaveCSS('animation-play-state', 'paused');
+    await page.keyboard.press('Escape');
+    await expect(flakes.first()).toHaveCSS('animation-play-state', 'running');
+    await page.locator('#download').scrollIntoViewIfNeeded();
+    await expect(flakes.first()).toHaveCSS('animation-play-state', 'paused');
+  });
+}
+
 test('工作台切换 Agent、会话、变更和终端', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '查看 Claude Code 示例' }).click();

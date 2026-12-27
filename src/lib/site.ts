@@ -18,6 +18,8 @@ function optionalLink(value?: string) {
   return url.href;
 }
 
+const codey = optionalLink(import.meta.env.PUBLIC_CODEY_URL?.trim()) ?? 'https://codey.softeehub.com/';
+
 export const links = {
   github: repository,
   source: repository + '#run-from-source',
@@ -27,7 +29,8 @@ export const links = {
   wechat: base + 'support/wechat.png',
   afdian: 'https://ifdian.net/a/yaoshining',
   kofi: 'https://ko-fi.com/yaoshining',
-  codey: optionalLink(import.meta.env.PUBLIC_CODEY_URL),
+  codey,
+  codeyInstall: new URL('install/', codey).href,
 };
 
 export const labels = {
@@ -36,7 +39,7 @@ export const labels = {
     description: '在一个开源工作台里管理 Codey、Claude Code 和 Codex 的会话与代码变更。通过 Y3 Connect 在电脑、手机和 MateTV 上接力开发。',
     nav: '主导航', menu: '打开菜单', close: '关闭', language: '切换语言', skip: '跳到主要内容',
     work: '工作台', compare: '对比 T3', download: '下载', docs: '文档', sponsor: '赞助项目',
-    codey: 'Codey 官网', soon: '即将上线', source: '查看源码', all: '全部平台',
+    codey: 'Codey 官网', source: '查看源码', all: '全部平台',
     desktop: '下载桌面版', get: '下载 Y3 Code', install: '安装指南', run: '从源码运行',
     development: '以下为开发构建。请先登录 GitHub，再下载并解压对应平台的安装包。',
     stable: '正式版', unavailable: '暂无有效安装包，请从源码运行，或稍后再试。',
@@ -51,7 +54,7 @@ export const labels = {
     description: 'Manage Codey, Claude Code and Codex sessions and review diffs in one open-source workspace. Continue on desktop, mobile and MateTV with Y3 Connect.',
     nav: 'Main navigation', menu: 'Open menu', close: 'Close', language: 'Change language', skip: 'Skip to content',
     work: 'Workspace', compare: 'vs. T3', download: 'Download', docs: 'Docs', sponsor: 'Sponsor',
-    codey: 'Codey site', soon: 'Coming soon', source: 'Source', all: 'All platforms',
+    codey: 'Codey site', source: 'Source', all: 'All platforms',
     desktop: 'Get desktop app', get: 'Download Y3 Code', install: 'Install guide', run: 'Run from source',
     development: 'Development builds. Sign in to GitHub, then download and unzip the installer for your computer.',
     stable: 'Stable release', unavailable: 'No installers are available right now. Run from source or check back later.',

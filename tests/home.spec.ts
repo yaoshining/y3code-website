@@ -188,14 +188,12 @@ test('减少动态效果时禁用工作台动画，正常模式下滚动到比�
   await expect(page.locator('#compare-title')).toHaveCSS('opacity', '1');
 });
 
-test('移动端菜单、赞助弹窗、Codey 无链接以及跨区块切换语言', async ({ page }) => {
+test('移动端菜单、赞助弹窗以及跨区块切换语言', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const menu = page.locator('#menu');
   await page.getByRole('button', { name: '打开菜单' }).click();
   await expect(menu).toBeVisible();
-  await expect(menu.locator('.codey-site')).toContainText('即将上线');
-  await expect(page.locator('.codey-site a')).toHaveCount(0);
   await menu.locator('[data-dialog="donate"]').click();
   await expect(menu).toBeHidden();
   await expect(page.locator('#donate')).toBeVisible();
@@ -213,6 +211,25 @@ test('移动端菜单、赞助弹窗、Codey 无链接以及跨区块切换语�
 });
 
 for (const locale of ['/', '/en/']) {
+  test('Codey 官网入口和配置指南的安装链接：' + locale, async ({ page }) => {
+    const site = new URL(process.env.PUBLIC_CODEY_URL?.trim() || 'https://codey.softeehub.com/');
+    const name = locale === '/' ? 'Codey 官网' : 'Codey site';
+    await page.goto(locale);
+    for (const selector of ['#compare', 'footer', '#menu']) {
+      if (selector === '#menu') {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator('[data-dialog="menu"]').click();
+      }
+      const link = page.locator(selector).getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', site.href);
+      await link.click({ trial: true });
+    }
+    await page.keyboard.press('Escape');
+    await page.locator('#compare h3 a').first().click();
+    await expect(page).toHaveURL(locale + 'docs/providers/codey/');
+    await expect(page.locator('.note a')).toHaveAttribute('href', new URL('install/', site).href);
+  });
+
   test('首页、导航和页尾的赞助通道及原图下载：' + locale, async ({ page }) => {
     await page.goto(locale);
     const actions = page.locator('#support .actions');

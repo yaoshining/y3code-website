@@ -33,14 +33,14 @@ pnpm test:e2e
 pnpm preview
 ```
 
-浏览器测试在独立端口启动预览，使用最近一次构建的 `dist/`。默认用未配置 Codey 官网的预览环境测试。生产构建前，先在构建进程的环境中设置正式站点地址。
+浏览器测试在独立端口启动预览，使用最近一次构建的 `dist/`。生产构建前，先在构建进程的环境中设置 `SITE_URL`。
 
 | 环境变量 | 用途 |
 | --- | --- |
 | `SITE_URL` | 正式站点的完整源地址，含协议。由 Astro 配置在构建时从进程环境读取，生成 canonical、双语 hreflang、分享图绝对地址与站点地图。预览环境留空，页面标记为 noindex。 |
 | `PUBLIC_CHRISTMAS` | 默认为 `true`。设为 `false` 恢复常规官网和文档，工作台回到首屏。 |
 | `PUBLIC_SNOWFALL` | 默认为 `true`。设为 `false` 只关闭圣诞首屏飘雪和雪花按钮。 |
-| `PUBLIC_CODEY_URL` | Codey 官网的 HTTPS 地址。留空时显示「即将上线」，不影响使用文档。 |
+| `PUBLIC_CODEY_URL` | Codey 官网的 HTTPS 根地址，默认 `https://codey.softeehub.com/`。配置指南中的安装链接指向官网的 `install/` 页面。 |
 | `EDGEONE_PREVIEW_ASSET_PREFIX` | 由平台在需要子路径预览时注入。普通根域部署不设置。 |
 
 `PUBLIC_*` 变量会进前端，不能存放密钥。以上配置修改后均需重新构建。

@@ -36,6 +36,13 @@ function render() {
   document.querySelectorAll('[data-notice]').forEach(p => {
     if (p.textContent?.trim() !== message) p.textContent = message;
   });
+  document.querySelectorAll<HTMLAnchorElement>('[data-android-download]').forEach(link => {
+    const url = catalog.android;
+    const valid = !!url && /^https:\/\/github\.com\/yaoshining\/y3code\/releases\/download\/v[\d.]+\/Y3-Code-[\d.]+-android\.apk$/.test(url);
+    link.hidden = !valid;
+    if (valid) link.href = url;
+  });
+  document.querySelectorAll<HTMLAnchorElement>('[data-release-changelog]').forEach(link => {link.hidden = !catalog.android;});
   for (const link of packages) {
     const file = files[link.dataset.target as Target];
     link.dataset.available = file ? 'yes' : 'no';

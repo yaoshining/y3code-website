@@ -29,7 +29,7 @@
 .package.recommended[data-available="yes"]:hover { box-shadow: 0 0 21px #b581ff52; }
 .package svg { transition: transform .2s var(--ease); }
 .package:hover svg { transform: translateY(2px); }
-.guides { margin-top: min(2vw,32px); justify-content: center; color: var(--lilac); font-size: clamp(15px, 1.07vw, 17px); }
+.guides { flex-wrap: wrap; gap: .75em 1.25em; margin-top: min(2vw,32px); justify-content: center; color: var(--lilac); font-size: clamp(15px, 1.07vw, 17px); }
 .guides a { font-weight: 500; white-space: nowrap; }
 .guides a:hover { color: white; }
 .guides .guide::after { content:''; height: 1.1em; width: 1px; background: #e3cef956; margin: 0 2em 0 1.5em; }

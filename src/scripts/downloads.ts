@@ -1,4 +1,4 @@
-import { available, getCatalog, detectOS, platforms, type Catalog, type Target } from '../lib/downloads';
+import { available, acceptOfficialCatalog, getCatalog, detectOS, platforms, type Catalog, type Target } from '../lib/downloads';
 import { links } from '../lib/site';
 
 const section = document.querySelector<HTMLElement>('#download')!;
@@ -42,7 +42,7 @@ function render() {
     link.hidden = !valid;
     if (valid) link.href = url;
   });
-  document.querySelectorAll<HTMLAnchorElement>('[data-release-changelog]').forEach(link => {link.hidden = !catalog.android;});
+  document.querySelectorAll<HTMLAnchorElement>('[data-release-changelog]').forEach(link => {link.hidden = !catalog.revision;});
   for (const link of packages) {
     const file = files[link.dataset.target as Target];
     link.dataset.available = file ? 'yes' : 'no';
@@ -61,12 +61,8 @@ async function refresh() {
     const response = await fetch('/version.json', { cache: 'no-store', credentials: 'omit' });
     if (response.ok) {
       const manifest = await response.json();
-      if (/^v\d+\.\d+\.\d+$/.test(manifest.tag) && manifest.catalog?.version === manifest.tag &&
-          platforms.flatMap(p => p.builds.map(b => b.id)).every(id => {
-            const url = manifest.catalog.files?.[id]?.url;
-            return typeof url === 'string' && url.startsWith('https://github.com/yaoshining/y3code/releases/download/' + manifest.tag + '/') && /^https:\/\/github\.com\/yaoshining\/y3code\/releases\/download\/v[\d.]+\/[\w.-]+$/.test(url);
-          })) catalog = manifest.catalog;
-    } else catalog = await getCatalog(catalog);
+      catalog = acceptOfficialCatalog(catalog, manifest);
+    } else if (!catalog.revision) catalog = await getCatalog(catalog);
     render();
   } catch {
     // Preserve the known catalog on temporary metadata/network failures.

@@ -8,6 +8,7 @@ const cache = '.astro/desktop-catalog.json';
 const savedCatalog = z.object({
   checked: z.number(),
   version: z.string().regex(/^[\w.-]+$/).optional(),
+  android: z.string().regex(/^https:\/\/github\.com\/yaoshining\/y3code\/releases\/download\/v[\d.]+\/Y3-Code-[\d.]+-android\.apk$/).optional(),
   files: z.record(z.string(), z.union([
     z.object({
       url: z.string().regex(/^https:\/\/github\.com\/yaoshining\/y3code\/actions\/runs\/\d+\/artifacts\/\d+$/),

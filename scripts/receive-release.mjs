@@ -1,8 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+const stableTag = /^v(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/;
 const base = 'https://github.com/yaoshining/y3code/releases/';
 export function validate(release, manifest, tag) {
-  if (!/^v\d+\.\d+\.\d+$/.test(tag) || release.draft || release.prerelease || release.tag_name !== tag || !release.published_at) throw Error('Not a published stable Y3 release');
+  if (!stableTag.test(tag) || release.draft || release.prerelease || release.tag_name !== tag || !release.published_at) throw Error('Not a published stable Y3 release');
   if (manifest.schemaVersion !== 1 || manifest.tag !== tag || manifest.version !== tag.slice(1) || manifest.releaseUrl !== base+'tag/'+tag || !/^[a-f0-9]{40}$/.test(manifest.revision) || !Number.isFinite(Date.parse(manifest.publishedAt))) throw Error('Invalid manifest');
   const targets = new Set(['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64']);
   const seen = new Set();

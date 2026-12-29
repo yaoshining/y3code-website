@@ -149,7 +149,8 @@ test('选择系统与架构、下载指向 Y3 或源码、Esc 返回焦点', asy
   await expect(page).toHaveURL(/#download$/);
 });
 
-test('过期包回退到源码，刷新后只显示真实存在的正式版文件', async ({ page }) => {
+for (const invalidMetadata of [false,true]) test('过期包回退到源码，刷新后只显示真实存在的正式版文件：' + invalidMetadata, async ({ page }) => {
+  if (invalidMetadata) await page.route('**/version.json', route=>route.fulfill({json:{tag:'v0.1.0',catalog:{}}}));
   await page.route('https://api.github.com/repos/yaoshining/y3code/releases?*', route =>
     route.fulfill({ json: [{
       tag_name: 'v1.0.0', draft: false, prerelease: false,

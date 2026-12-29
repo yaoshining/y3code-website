@@ -31,12 +31,12 @@ jobs:
             git commit -m 'chore: sync official Y3 release'
             git push origin HEAD:main
           fi
-      - name: Trigger approved EdgeOne build hook
+      - name: Optional explicitly configured EdgeOne build hook
         env:
           BUILD_HOOK: ${{ secrets.EDGEONE_BUILD_HOOK }}
         run: |
           if [ -z "$BUILD_HOOK" ]; then
-            echo '::error::Configure approved EDGEONE_BUILD_HOOK before enabling release synchronization.'
-            exit 1
+            echo 'No explicit build hook configured; relying on EdgeOne Git integration.'
+            exit 0
           fi
           curl --fail --silent --show-error --proto '=https' --max-time 60 -X POST "$BUILD_HOOK" >/dev/null

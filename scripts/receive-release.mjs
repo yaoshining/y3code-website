@@ -14,7 +14,15 @@ export function validate(release, manifest, tag) {
     }
   }
   if (targets.size || !release.assets.some(a=>a.name==='SHA256SUMS' && a.size>0 && a.state==='uploaded')) throw Error('Incomplete release');
-  return {...manifest, notesMarkdown:release.body || '', catalog:{checked:Date.parse(manifest.publishedAt),version:tag,files}};
+  return {...manifest, publishedAt:release.published_at, notesMarkdown:release.body || '', catalog:{checked:Date.parse(release.published_at),version:tag,files}};
+}
+export function preventRollback(previous,data) {
+  if (previous) {
+    const a=data.version.split('.').map(Number), b=previous.version.split('.').map(Number);
+    const difference=a.findIndex((n,i)=>n!==b[i]);
+    if (difference >= 0 && a[difference] < b[difference]) throw Error('Refusing release rollback');
+    if (data.version === previous.version && data.revision !== previous.revision) throw Error('Refusing changed release revision');
+  }
 }
 export async function receive(tag, fetcher=fetch) {
   const read = async url => {const r=await fetcher(url,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();};
@@ -25,12 +33,7 @@ export async function receive(tag, fetcher=fetch) {
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const data=await receive(process.argv[2]);
   const previous = await readFile('public/version.json', 'utf8').then(JSON.parse).catch(error => { if(error.code === 'ENOENT') return undefined; throw error; });
-  if (previous) {
-    const a=data.version.split('.').map(Number), b=previous.version.split('.').map(Number);
-    const difference=a.findIndex((n,i)=>n!==b[i]);
-    if (difference >= 0 && a[difference] < b[difference]) throw Error('Refusing release rollback');
-    if (data.version === previous.version && data.revision !== previous.revision) throw Error('Refusing changed release revision');
-  }
+  preventRollback(previous,data);
   await writeFile('public/version.json',JSON.stringify(data,null,2)+'\n');
   await writeFile('public/CHANGELOG.md',`# Y3 Code ${data.version}\n\n${data.releaseUrl}\n\n${data.notesMarkdown}\n`);
 }

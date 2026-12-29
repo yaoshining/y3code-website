@@ -46,9 +46,8 @@ function render() {
 async function refresh() {
   render();
   if (pending) return;
-  const complete = Object.keys(available(catalog.files)).length === targetCount;
   // A build server may be rate-limited even if the visitor can reach GitHub.
-  if (complete ? Date.now() - catalog.checked < 3_600_000 : Date.now() - lastAttempt < 60_000) return;
+  if (Date.now() - lastAttempt < 60_000) return;
   lastAttempt = Date.now();
   pending = true;
   try {

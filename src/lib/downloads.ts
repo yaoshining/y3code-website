@@ -126,8 +126,8 @@ export function detectOS(ua: string, touchPoints: number) {
 export function acceptOfficialCatalog(current: Catalog, manifest: any): Catalog {
   const tag = manifest?.tag;
   const next = manifest?.catalog;
-  if (typeof tag !== 'string' || !/^v\d+\.\d+\.\d+$/.test(tag) || next?.version !== tag || !/^[a-f0-9]{40}$/.test(next.revision) || next.revision !== manifest.revision) return current;
-  if (current.version) {
+  if (typeof tag !== 'string' || !/^v(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/.test(tag) || next?.version !== tag || !/^[a-f0-9]{40}$/.test(next.revision) || next.revision !== manifest.revision) return current;
+  if (current.version && /^v?(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/.test(current.version)) {
     const a = tag.slice(1).split('.').map(Number), b = current.version.replace(/^v/, '').split('.').map(Number);
     const difference = a.findIndex((n,i)=>n!==b[i]);
     if (difference >= 0 && a[difference]! < b[difference]!) return current;

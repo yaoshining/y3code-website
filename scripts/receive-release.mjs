@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 const base = 'https://github.com/yaoshining/y3code/releases/';
 export function validate(release, manifest, tag) {
@@ -24,6 +24,13 @@ export async function receive(tag, fetcher=fetch) {
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const data=await receive(process.argv[2]);
+  const previous = await readFile('public/version.json', 'utf8').then(JSON.parse).catch(error => { if(error.code === 'ENOENT') return undefined; throw error; });
+  if (previous) {
+    const a=data.version.split('.').map(Number), b=previous.version.split('.').map(Number);
+    const difference=a.findIndex((n,i)=>n!==b[i]);
+    if (difference >= 0 && a[difference] < b[difference]) throw Error('Refusing release rollback');
+    if (data.version === previous.version && data.revision !== previous.revision) throw Error('Refusing changed release revision');
+  }
   await writeFile('public/version.json',JSON.stringify(data,null,2)+'\n');
   await writeFile('public/CHANGELOG.md',`# Y3 Code ${data.version}\n\n${data.releaseUrl}\n\n${data.notesMarkdown}\n`);
 }

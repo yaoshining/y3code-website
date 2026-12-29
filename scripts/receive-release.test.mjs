@@ -15,4 +15,4 @@ test('older release rejected',()=>assert.throws(()=>preventRollback({...manifest
 test('same version replacement rejected',()=>assert.throws(()=>preventRollback(manifest,{...manifest,revision:'c'.repeat(40)})));
 test('same release replay allowed',()=>assert.doesNotThrow(()=>preventRollback(manifest,manifest)));
 test('upgrade allowed',()=>assert.doesNotThrow(()=>preventRollback(manifest,{...manifest,version:'0.2.0'})));
-test('Android preserved without desktop target',()=>{const apk={name:'Y3-Code-0.1.0-android.apk',url:base+'download/'+tag+'/Y3-Code-0.1.0-android.apk',sha256:'a'.repeat(64)}; const result=validate({...release,assets:[...release.assets,{...apk,state:'uploaded',size:10}]},{...manifest,assets:[...assets,apk]},tag);assert.equal(result.assets.length,7);});
+test('Android preserved without desktop target',()=>{const apk={name:'Y3-Code-0.1.0-android.apk',url:base+'download/'+tag+'/Y3-Code-0.1.0-android.apk',sha256:'a'.repeat(64)}; const result=validate({...release,assets:[...release.assets,{...apk,state:'uploaded',size:10}]},{...manifest,assets:[...assets,apk]},tag);assert.equal(result.assets.length,7);assert.equal(result.catalog.android,apk.url);});

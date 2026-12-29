@@ -150,7 +150,7 @@ test('选择系统与架构、下载指向 Y3 或源码、Esc 返回焦点', asy
 });
 
 for (const invalidMetadata of [false,true]) test('过期包回退到源码，刷新后只显示真实存在的正式版文件：' + invalidMetadata, async ({ page }) => {
-  if (invalidMetadata) await page.route('**/version.json', route=>route.fulfill({json:{tag:'v0.1.0',catalog:{}}}));
+  await page.route('**/version.json', route=>route.fulfill({json:invalidMetadata ? {tag:'v0.1.0',catalog:{}} : null}));
   await page.route('https://api.github.com/repos/yaoshining/y3code/releases?*', route =>
     route.fulfill({ json: [{
       tag_name: 'v1.0.0', draft: false, prerelease: false,
@@ -334,6 +334,13 @@ test('正式版下载含 Android 和更新日志，320/390px 下链接不溢出'
   }));
   const android = prefix + 'Y3-Code-0.1.0-android.apk';
   await page.route('**/version.json', route=>route.fulfill({json:{tag,revision,catalog:{checked:1,version:tag,revision,files,android}}}));
+  // A future published release embedded in generated HTML must not affect this fixture.
+  await page.route('/', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/data-catalog="[^"]+"/,
+      'data-catalog="' + JSON.stringify({checked:0,files:{}}).replaceAll('"','&quot;') + '"');
+    await route.fulfill({response,body});
+  });
   await page.goto('/');
   await page.locator('#download').scrollIntoViewIfNeeded();
   const guides = page.locator('#download .guides');

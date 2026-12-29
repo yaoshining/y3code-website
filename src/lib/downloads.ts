@@ -130,7 +130,7 @@ export function acceptOfficialCatalog(current: Catalog, manifest: any): Catalog 
   if (current.version) {
     const a = tag.slice(1).split('.').map(Number), b = current.version.replace(/^v/, '').split('.').map(Number);
     const difference = a.findIndex((n,i)=>n!==b[i]);
-    if (difference >= 0 && a[difference] < b[difference]) return current;
+    if (difference >= 0 && a[difference]! < b[difference]!) return current;
     if (tag === current.version && current.revision && current.revision !== next.revision) return current;
   }
   const prefix = `https://github.com/yaoshining/y3code/releases/download/${tag}/`;

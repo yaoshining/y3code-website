@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {validate} from './receive-release.mjs';
+import {validate,preventRollback} from './receive-release.mjs';
 const tag='v0.1.0', base='https://github.com/yaoshining/y3code/releases/';
 const assets=['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64'].map(target=>({target,name:target+'.bin',url:base+'download/'+tag+'/'+target+'.bin',sha256:'a'.repeat(64)}));
 const manifest={schemaVersion:1,tag,version:'0.1.0',revision:'b'.repeat(40),publishedAt:'2026-12-29T00:00:00Z',releaseUrl:base+'tag/'+tag,assets};
@@ -10,3 +10,9 @@ for(const key of ['draft','prerelease']) test('reject '+key,()=>assert.throws(()
 test('reject incomplete targets',()=>assert.throws(()=>validate(release,{...manifest,assets:assets.slice(1)},tag)));
 test('reject foreign asset URL',()=>assert.throws(()=>validate(release,{...manifest,assets:[{...assets[0],url:'https://evil.test'},...assets.slice(1)]},tag)));
 test('reject tag mismatch',()=>assert.throws(()=>validate(release,manifest,'v0.1.1')));
+
+test('older release rejected',()=>assert.throws(()=>preventRollback({...manifest,version:'0.2.0'},manifest)));
+test('same version replacement rejected',()=>assert.throws(()=>preventRollback(manifest,{...manifest,revision:'c'.repeat(40)})));
+test('same release replay allowed',()=>assert.doesNotThrow(()=>preventRollback(manifest,manifest)));
+test('upgrade allowed',()=>assert.doesNotThrow(()=>preventRollback(manifest,{...manifest,version:'0.2.0'})));
+test('Android preserved without desktop target',()=>{const apk={name:'Y3-Code-0.1.0-android.apk',url:base+'download/'+tag+'/Y3-Code-0.1.0-android.apk',sha256:'a'.repeat(64)}; const result=validate({...release,assets:[...release.assets,{...apk,state:'uploaded',size:10}]},{...manifest,assets:[...assets,apk]},tag);assert.equal(result.assets.length,7);});

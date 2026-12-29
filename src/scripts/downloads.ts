@@ -1,5 +1,5 @@
-import { available, getCatalog, detectOS, platforms, type Catalog, type Target } from '../lib/downloads';
-import { links } from '../lib/site';
+import { available, acceptOfficialCatalog, getCatalog, detectOS, platforms, type Catalog, type Target } from '../lib/downloads';
+import { links, base } from '../lib/site';
 
 const section = document.querySelector<HTMLElement>('#download')!;
 const packages = document.querySelectorAll<HTMLAnchorElement>('a[data-target]');
@@ -36,6 +36,13 @@ function render() {
   document.querySelectorAll('[data-notice]').forEach(p => {
     if (p.textContent?.trim() !== message) p.textContent = message;
   });
+  document.querySelectorAll<HTMLAnchorElement>('[data-android-download]').forEach(link => {
+    const url = catalog.android;
+    const valid = !!url && /^https:\/\/github\.com\/yaoshining\/y3code\/releases\/download\/v[\d.]+\/Y3-Code-[\d.]+-android\.apk$/.test(url);
+    link.hidden = !valid;
+    if (valid) link.href = url;
+  });
+  document.querySelectorAll<HTMLAnchorElement>('[data-release-changelog]').forEach(link => {link.hidden = !catalog.revision;});
   for (const link of packages) {
     const file = files[link.dataset.target as Target];
     link.dataset.available = file ? 'yes' : 'no';
@@ -46,13 +53,18 @@ function render() {
 async function refresh() {
   render();
   if (pending) return;
-  const complete = Object.keys(available(catalog.files)).length === targetCount;
   // A build server may be rate-limited even if the visitor can reach GitHub.
-  if (complete ? Date.now() - catalog.checked < 3_600_000 : Date.now() - lastAttempt < 60_000) return;
+  if (Date.now() - lastAttempt < 60_000) return;
   lastAttempt = Date.now();
   pending = true;
   try {
-    catalog = await getCatalog(catalog);
+    try {
+      const response = await fetch(base + 'version.json', { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8500) });
+      if (response.ok) catalog = acceptOfficialCatalog(catalog, await response.json());
+    } catch {
+      // A timeout or malformed metadata must not erase the existing catalog.
+    }
+    if (!catalog.revision) catalog = await getCatalog(catalog).catch(() => catalog);
     render();
   } finally {
     pending = false;

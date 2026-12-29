@@ -15,7 +15,7 @@ export const platforms = [
 export type Target = typeof platforms[number]['builds'][number]['id'];
 type Installer = { url: string; expires?: number };
 type Files = Partial<Record<Target, Installer>>;
-export interface Catalog { checked: number; version?: string; files: Files }
+export interface Catalog { checked: number; version?: string; revision?: string; files: Files; android?: string }
 
 const repo = 'yaoshining/y3code';
 const github = 'https://github.com/' + repo;
@@ -120,4 +120,21 @@ export function detectOS(ua: string, touchPoints: number) {
   if (/Macintosh|Mac OS X/i.test(ua)) return 'apple';
   if (/Linux/i.test(ua)) return 'linux';
   return 'other';
+}
+
+// Do not replace a known release with an older cached manifest, or a different revision of the same tag.
+export function acceptOfficialCatalog(current: Catalog, manifest: any): Catalog {
+  const tag = manifest?.tag;
+  const next = manifest?.catalog;
+  if (typeof tag !== 'string' || !/^v(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/.test(tag) || next?.version !== tag || !/^[a-f0-9]{40}$/.test(next.revision) || next.revision !== manifest.revision) return current;
+  if (current.version && /^v?(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/.test(current.version)) {
+    const a = tag.slice(1).split('.').map(Number), b = current.version.replace(/^v/, '').split('.').map(Number);
+    const difference = a.findIndex((n,i)=>n!==b[i]);
+    if (difference >= 0 && a[difference]! < b[difference]!) return current;
+    if (tag === current.version && current.revision && current.revision !== next.revision) return current;
+  }
+  const prefix = `https://github.com/yaoshining/y3code/releases/download/${tag}/`;
+  if (!platforms.every(({ext,builds})=>builds.every(({id})=>next.files?.[id]?.url === `${prefix}Y3-Code-${tag.slice(1)}-${id.split('-')[1]}.${ext}`))) return current;
+  if (next.android && next.android !== `${prefix}Y3-Code-${tag.slice(1)}-android.apk`) return current;
+  return next;
 }

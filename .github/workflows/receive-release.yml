@@ -1,0 +1,42 @@
+name: Receive official Y3 release
+on:
+  repository_dispatch:
+    types: [y3-release-published]
+permissions:
+  contents: write
+concurrency:
+  group: official-release-sync
+  cancel-in-progress: false
+  queue: max
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/receive-release.test.mjs
+      - run: node scripts/receive-release.mjs "$RELEASE_TAG"
+        env:
+          RELEASE_TAG: ${{ github.event.client_payload.tag }}
+      - name: Commit only official release data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/version.json public/CHANGELOG.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: sync official Y3 release'
+            git push origin HEAD:main
+          fi
+      - name: Trigger approved EdgeOne build hook
+        env:
+          BUILD_HOOK: ${{ secrets.EDGEONE_BUILD_HOOK }}
+        run: |
+          if [ -z "$BUILD_HOOK" ]; then
+            echo '::error::Configure approved EDGEONE_BUILD_HOOK before enabling release synchronization.'
+            exit 1
+          fi
+          curl --fail --silent --show-error --proto '=https' --max-time 60 -X POST "$BUILD_HOOK" >/dev/null

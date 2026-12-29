@@ -1,7 +1,7 @@
 ---
 import { ArrowDownToLine, ArrowUpRight, BookOpen, Download, SquareTerminal } from '@lucide/astro';
 import { platforms, type Catalog } from '../lib/downloads';
-import { labels, links, home, type Lang } from '../lib/site';
+import { labels, links, home, base, type Lang } from '../lib/site';
 import BrandIcon from './BrandIcon.astro';
 
 interface Props { lang: Lang; catalog: Catalog; compact?: boolean }
@@ -32,6 +32,10 @@ const Icon = compact ? Download : ArrowDownToLine;
   )}
 </div>
 <div class="guides row">
+  <a class="inline text-link" data-android-download href={catalog.android} hidden={!catalog.android}>
+    <Download size="1.2em"/> Android APK
+  </a>
+  <a class="inline text-link" data-release-changelog href={base + "CHANGELOG.md"} hidden={!catalog.revision}>{lang === 'en' ? 'Release notes' : '更新日志'}</a>
   <a class="guide inline text-link" href={home(lang) + 'install/'}>
     {compact ? <>{lang === 'en' ? 'Installation guide' : '查看安装指南'} <ArrowUpRight size="1.16em"/></> :
       <><BookOpen size="1.2em"/>{t.install}</>}

@@ -8,6 +8,8 @@ const cache = '.astro/desktop-catalog.json';
 const savedCatalog = z.object({
   checked: z.number(),
   version: z.string().regex(/^[\w.-]+$/).optional(),
+  revision: z.string().regex(/^[a-f0-9]{40}$/).optional(),
+  android: z.string().regex(/^https:\/\/github\.com\/yaoshining\/y3code\/releases\/download\/v[\d.]+\/Y3-Code-[\d.]+-android\.apk$/).optional(),
   files: z.record(z.string(), z.union([
     z.object({
       url: z.string().regex(/^https:\/\/github\.com\/yaoshining\/y3code\/actions\/runs\/\d+\/artifacts\/\d+$/),
@@ -20,6 +22,8 @@ const savedCatalog = z.object({
 });
 
 async function loadSnapshot() {
+  const official = await readFile('public/version.json', 'utf8').then(raw => savedCatalog.parse(JSON.parse(raw).catalog)).catch(() => undefined);
+  if (official) return official;
   const previous = await readFile(cache, 'utf8')
     .then(raw => savedCatalog.parse(JSON.parse(raw)))
     .catch(() => undefined);

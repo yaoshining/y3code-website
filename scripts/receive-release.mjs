@@ -5,18 +5,24 @@ export function validate(release, manifest, tag) {
   if (!/^v\d+\.\d+\.\d+$/.test(tag) || release.draft || release.prerelease || release.tag_name !== tag || !release.published_at) throw Error('Not a published stable Y3 release');
   if (manifest.schemaVersion !== 1 || manifest.tag !== tag || manifest.version !== tag.slice(1) || manifest.releaseUrl !== base+'tag/'+tag || !/^[a-f0-9]{40}$/.test(manifest.revision) || !Number.isFinite(Date.parse(manifest.publishedAt))) throw Error('Invalid manifest');
   const targets = new Set(['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64']);
+  const seen = new Set();
   const files = {};
   let android;
   for (const asset of manifest.assets) {
     if (!/^[\w.-]+$/.test(asset.name) || asset.url !== base+'download/'+tag+'/'+asset.name || !/^[a-f0-9]{64}$/.test(asset.sha256) || !release.assets.some(a=>a.name===asset.name && a.state==='uploaded' && a.size>0)) throw Error('Invalid asset');
+    if (seen.has(asset.name)) throw Error('Duplicate asset name');
+    seen.add(asset.name);
     if (asset.name === `Y3-Code-${manifest.version}-android.apk`) android = asset.url;
     if (asset.target) {
       if (!targets.delete(asset.target)) throw Error('Invalid or duplicate target');
+      const [platform, arch] = asset.target.split('-');
+      const ext = {mac:'dmg', windows:'exe', linux:'AppImage'}[platform];
+      if (asset.name !== `Y3-Code-${manifest.version}-${arch}.${ext}`) throw Error('Installer target mismatch');
       files[asset.target] = {url:asset.url};
     }
   }
   if (targets.size || !release.assets.some(a=>a.name==='SHA256SUMS' && a.size>0 && a.state==='uploaded')) throw Error('Incomplete release');
-  return {...manifest, publishedAt:release.published_at, notesMarkdown:release.body || '', catalog:{checked:Date.parse(release.published_at),version:tag,files,android}};
+  return {...manifest, publishedAt:release.published_at, notesMarkdown:release.body || '', catalog:{checked:Date.parse(release.published_at),version:tag,revision:manifest.revision,files,android}};
 }
 export function preventRollback(previous,data) {
   if (previous) {

@@ -1,5 +1,5 @@
 import { available, acceptOfficialCatalog, getCatalog, detectOS, platforms, type Catalog, type Target } from '../lib/downloads';
-import { links } from '../lib/site';
+import { links, base } from '../lib/site';
 
 const section = document.querySelector<HTMLElement>('#download')!;
 const packages = document.querySelectorAll<HTMLAnchorElement>('a[data-target]');
@@ -58,14 +58,17 @@ async function refresh() {
   lastAttempt = Date.now();
   pending = true;
   try {
-    const response = await fetch('/version.json', { cache: 'no-store', credentials: 'omit' });
+    const response = await fetch(base + 'version.json', { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8500) });
     if (response.ok) {
       const manifest = await response.json();
-      catalog = acceptOfficialCatalog(catalog, manifest);
+      if (manifest) catalog = acceptOfficialCatalog(catalog, manifest);
+      else if (!catalog.revision) catalog = await getCatalog(catalog);
     } else if (!catalog.revision) catalog = await getCatalog(catalog);
     render();
   } catch {
-    // Preserve the known catalog on temporary metadata/network failures.
+    // Keep the official catalog; before the first release, retain the development resolver.
+    if (!catalog.revision) catalog = await getCatalog(catalog).catch(() => catalog);
+    render();
   } finally {
     pending = false;
   }

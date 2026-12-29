@@ -32,6 +32,10 @@ const Icon = compact ? Download : ArrowDownToLine;
   )}
 </div>
 <div class="guides row">
+  <a class="guide inline text-link" data-android-download href={catalog.android} hidden={!catalog.android}>
+    <Download size="1.2em"/> Android APK
+  </a>
+  <a class="inline text-link" data-release-changelog href="/CHANGELOG.md" hidden={!catalog.android}>{lang === 'en' ? 'Release notes' : '更新日志'}</a>
   <a class="guide inline text-link" href={home(lang) + 'install/'}>
     {compact ? <>{lang === 'en' ? 'Installation guide' : '查看安装指南'} <ArrowUpRight size="1.16em"/></> :
       <><BookOpen size="1.2em"/>{t.install}</>}

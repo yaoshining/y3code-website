@@ -20,6 +20,8 @@ const savedCatalog = z.object({
 });
 
 async function loadSnapshot() {
+  const official = await readFile('public/version.json', 'utf8').then(raw => savedCatalog.parse(JSON.parse(raw).catalog)).catch(() => undefined);
+  if (official) return official;
   const previous = await readFile(cache, 'utf8')
     .then(raw => savedCatalog.parse(JSON.parse(raw)))
     .catch(() => undefined);

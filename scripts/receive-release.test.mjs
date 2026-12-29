@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {validate} from './receive-release.mjs';
+const tag='v0.1.0', base='https://github.com/yaoshining/y3code/releases/';
+const assets=['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64'].map(target=>({target,name:target+'.bin',url:base+'download/'+tag+'/'+target+'.bin',sha256:'a'.repeat(64)}));
+const manifest={schemaVersion:1,tag,version:'0.1.0',revision:'b'.repeat(40),publishedAt:'2026-12-29T00:00:00Z',releaseUrl:base+'tag/'+tag,assets};
+const release={tag_name:tag,draft:false,prerelease:false,published_at:manifest.publishedAt,body:'Notes',assets:[...assets,{name:'SHA256SUMS'}].map(a=>({...a,state:'uploaded',size:10}))};
+test('complete release produces six static downloads and notes',()=>{const result=validate(release,manifest,tag);assert.equal(Object.keys(result.catalog.files).length,6);assert.equal(result.notesMarkdown,'Notes');});
+for(const key of ['draft','prerelease']) test('reject '+key,()=>assert.throws(()=>validate({...release,[key]:true},manifest,tag)));
+test('reject incomplete targets',()=>assert.throws(()=>validate(release,{...manifest,assets:assets.slice(1)},tag)));
+test('reject foreign asset URL',()=>assert.throws(()=>validate(release,{...manifest,assets:[{...assets[0],url:'https://evil.test'},...assets.slice(1)]},tag)));
+test('reject tag mismatch',()=>assert.throws(()=>validate(release,manifest,'v0.1.1')));

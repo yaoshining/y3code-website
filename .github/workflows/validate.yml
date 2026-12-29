@@ -17,3 +17,5 @@ jobs:
       - run: pnpm test
       - run: pnpm check
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test tests/home.spec.ts --grep '安装指南和语言互链|过期包回退|正式版下载含 Android' --workers=1

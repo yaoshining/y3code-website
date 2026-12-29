@@ -21,7 +21,7 @@ export function validate(release, manifest, tag) {
       files[asset.target] = {url:asset.url};
     }
   }
-  if (targets.size || !release.assets.some(a=>a.name==='SHA256SUMS' && a.size>0 && a.state==='uploaded')) throw Error('Incomplete release');
+  if (targets.size || !android || !release.assets.some(a=>a.name==='SHA256SUMS' && a.size>0 && a.state==='uploaded')) throw Error('Incomplete release');
   return {...manifest, publishedAt:release.published_at, notesMarkdown:release.body || '', catalog:{checked:Date.parse(release.published_at),version:tag,revision:manifest.revision,files,android}};
 }
 export function preventRollback(previous,data) {
@@ -31,6 +31,12 @@ export function preventRollback(previous,data) {
     if (difference >= 0 && a[difference] < b[difference]) throw Error('Refusing release rollback');
     if (data.version === previous.version && data.revision !== previous.revision) throw Error('Refusing changed release revision');
   }
+}
+// Keep prior entries unchanged, newest first; an exact replay must not duplicate history.
+export function updateChangelog(history, previous, data) {
+  if (previous?.tag === data.tag && history.trim()) return history;
+  const entry = `# Y3 Code ${data.version}\n\n${data.releaseUrl}\n\n${data.notesMarkdown}\n`;
+  return history.trim() ? entry + '\n---\n\n' + history : entry;
 }
 export async function receive(tag, fetcher=fetch) {
   const read = async url => {const r=await fetcher(url,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();};
@@ -42,6 +48,8 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const data=await receive(process.argv[2]);
   const previous = await readFile('public/version.json', 'utf8').then(JSON.parse).catch(error => { if(error.code === 'ENOENT') return undefined; throw error; });
   preventRollback(previous,data);
+  const history = await readFile('public/CHANGELOG.md', 'utf8').catch(error => { if(error.code === 'ENOENT') return ''; throw error; });
+  const changelog = updateChangelog(history, previous, data);
   await writeFile('public/version.json',JSON.stringify(data,null,2)+'\n');
-  await writeFile('public/CHANGELOG.md',`# Y3 Code ${data.version}\n\n${data.releaseUrl}\n\n${data.notesMarkdown}\n`);
+  await writeFile('public/CHANGELOG.md',changelog);
 }

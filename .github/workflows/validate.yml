@@ -1,0 +1,19 @@
+name: Validate static website
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/receive-release.test.mjs
+      - run: pnpm test
+      - run: pnpm check
+      - run: pnpm build

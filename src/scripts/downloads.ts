@@ -58,15 +58,12 @@ async function refresh() {
   lastAttempt = Date.now();
   pending = true;
   try {
-    const response = await fetch(base + 'version.json', { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8500) });
-    if (response.ok) {
-      const manifest = await response.json();
-      if (manifest) catalog = acceptOfficialCatalog(catalog, manifest);
-      else if (!catalog.revision) catalog = await getCatalog(catalog);
-    } else if (!catalog.revision) catalog = await getCatalog(catalog);
-    render();
-  } catch {
-    // Keep the official catalog; before the first release, retain the development resolver.
+    try {
+      const response = await fetch(base + 'version.json', { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8500) });
+      if (response.ok) catalog = acceptOfficialCatalog(catalog, await response.json());
+    } catch {
+      // A timeout or malformed metadata must not erase the existing catalog.
+    }
     if (!catalog.revision) catalog = await getCatalog(catalog).catch(() => catalog);
     render();
   } finally {

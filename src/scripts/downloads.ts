@@ -52,7 +52,11 @@ async function refresh() {
   lastAttempt = Date.now();
   pending = true;
   try {
-    catalog = await getCatalog(catalog);
+    const response = await fetch('/version.json', { cache: 'no-store', credentials: 'omit' });
+    if (response.ok) {
+      const manifest = await response.json();
+      if (manifest.catalog?.version === manifest.tag) catalog = manifest.catalog;
+    } else catalog = await getCatalog(catalog);
     render();
   } finally {
     pending = false;

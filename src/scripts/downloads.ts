@@ -55,9 +55,15 @@ async function refresh() {
     const response = await fetch('/version.json', { cache: 'no-store', credentials: 'omit' });
     if (response.ok) {
       const manifest = await response.json();
-      if (manifest.catalog?.version === manifest.tag) catalog = manifest.catalog;
+      if (/^v\d+\.\d+\.\d+$/.test(manifest.tag) && manifest.catalog?.version === manifest.tag &&
+          platforms.flatMap(p => p.builds.map(b => b.id)).every(id => {
+            const url = manifest.catalog.files?.[id]?.url;
+            return typeof url === 'string' && url.startsWith('https://github.com/yaoshining/y3code/releases/download/' + manifest.tag + '/') && /^https:\/\/github\.com\/yaoshining\/y3code\/releases\/download\/v[\d.]+\/[\w.-]+$/.test(url);
+          })) catalog = manifest.catalog;
     } else catalog = await getCatalog(catalog);
     render();
+  } catch {
+    // Preserve the known catalog on temporary metadata/network failures.
   } finally {
     pending = false;
   }

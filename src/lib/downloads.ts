@@ -15,7 +15,7 @@ export const platforms = [
 export type Target = typeof platforms[number]['builds'][number]['id'];
 type Installer = { url: string; expires?: number };
 type Files = Partial<Record<Target, Installer>>;
-export interface Catalog { checked: number; version?: string; files: Files }
+export interface Catalog { checked: number; version?: string; files: Files; android?: string }
 
 const repo = 'yaoshining/y3code';
 const github = 'https://github.com/' + repo;

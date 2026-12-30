@@ -1,6 +1,6 @@
 ---
-import { ArrowDownToLine, ArrowUpRight, BookOpen, Download, SquareTerminal } from '@lucide/astro';
-import { platforms, type Catalog } from '../lib/downloads';
+import { ArrowDownToLine, ArrowUpRight, BookOpen, Download, Smartphone, SquareTerminal, TabletSmartphone, Tv } from '@lucide/astro';
+import { officialAndroidDownload, platforms, type Catalog } from '../lib/downloads';
 import { labels, links, home, base, type Lang } from '../lib/site';
 import BrandIcon from './BrandIcon.astro';
 
@@ -9,6 +9,18 @@ const { lang, catalog, compact = false } = Astro.props;
 const t = labels[lang];
 const count = Object.keys(catalog.files).length;
 const Icon = compact ? Download : ArrowDownToLine;
+const androidUrl = officialAndroidDownload(catalog);
+const mobile = lang === 'en' ? {
+  title: 'Mobile & TV', firstRelease: 'Awaiting first release',
+  development: 'In development',
+  iosDetails: 'Awaiting signed distribution', tvDetails: 'Awaiting signed release',
+  downloadAndroid: 'Download APK',
+} : {
+  title: '移动端与电视', firstRelease: '待首发',
+  development: '开发中',
+  iosDetails: '待正式签名与分发', tvDetails: '待正式签名发布',
+  downloadAndroid: '下载 APK',
+};
 ---
 <p class="body-copy message" aria-live="polite" data-notice>
   {catalog.version ? t.stable + ' · ' + catalog.version : count ? t.development : t.unavailable}
@@ -31,10 +43,29 @@ const Icon = compact ? Download : ArrowDownToLine;
     </div>
   )}
 </div>
+<div class="mobile-downloads">
+  <h3 class="mobile-downloads-title">{mobile.title}</h3>
+  <div class="mobile-platforms">
+    <article class="mobile-platform" data-mobile-platform="android">
+      <h4 class="row"><Smartphone size="1.3em" aria-hidden="true"/> Android <code>.apk</code></h4>
+      <span class="mobile-status" data-android-pending hidden={!!androidUrl}>{mobile.firstRelease}</span>
+      <a class="mobile-package row" data-android-download href={androidUrl} hidden={!androidUrl}>
+        {mobile.downloadAndroid}<Download size="1.2em" aria-hidden="true"/>
+      </a>
+    </article>
+    <article class="mobile-platform" data-mobile-platform="ios">
+      <h4 class="row"><TabletSmartphone size="1.3em" aria-hidden="true"/> iOS</h4>
+      <span class="mobile-status">{mobile.development}</span>
+      <p class="mobile-platform-detail">{mobile.iosDetails}</p>
+    </article>
+    <article class="mobile-platform" data-mobile-platform="matetv">
+      <h4 class="row"><Tv size="1.3em" aria-hidden="true"/> MateTV <code>HarmonyOS</code></h4>
+      <span class="mobile-status">{mobile.development}</span>
+      <p class="mobile-platform-detail">{mobile.tvDetails}</p>
+    </article>
+  </div>
+</div>
 <div class="guides row">
-  <a class="inline text-link" data-android-download href={catalog.android} hidden={!catalog.android}>
-    <Download size="1.2em"/> Android APK
-  </a>
   <a class="inline text-link" data-release-changelog href={base + "CHANGELOG.md"} hidden={!catalog.revision}>{lang === 'en' ? 'Release notes' : '更新日志'}</a>
   <a class="guide inline text-link" href={home(lang) + 'install/'}>
     {compact ? <>{lang === 'en' ? 'Installation guide' : '查看安装指南'} <ArrowUpRight size="1.16em"/></> :

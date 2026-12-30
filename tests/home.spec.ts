@@ -344,12 +344,15 @@ test('正式版下载含 Android 和更新日志，320/390px 下链接不溢出'
   await page.goto('/');
   await page.locator('#download').scrollIntoViewIfNeeded();
   const guides = page.locator('#download .guides');
-  await expect(guides.locator('[data-android-download]')).toHaveAttribute('href',android);
-  await expect(guides.locator('a:visible')).toHaveCount(4);
+  const mobile = page.locator('#download .mobile-platforms');
+  await expect(mobile.locator('[data-android-download]')).toHaveAttribute('href',android);
+  await expect(mobile.locator('a:visible')).toHaveCount(1);
+  await expect(guides.locator('a:visible')).toHaveCount(3);
   await expect(guides.locator('.guide')).toHaveCount(1);
   await expect(guides.locator('[data-release-changelog]')).toHaveAttribute('href','/CHANGELOG.md');
   for(const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     expect(await guides.evaluate(el=>el.scrollWidth<=el.clientWidth+2)).toBe(true);
+    expect(await mobile.evaluate(el=>el.scrollWidth<=el.clientWidth+2)).toBe(true);
   }
 });

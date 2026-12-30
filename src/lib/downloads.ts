@@ -138,3 +138,14 @@ export function acceptOfficialCatalog(current: Catalog, manifest: any): Catalog 
   if (next.android && next.android !== `${prefix}Y3-Code-${tag.slice(1)}-android.apk`) return current;
   return next;
 }
+
+
+// Only the synchronized, complete official release catalog can expose an APK.
+// Preview artifacts, mismatched versions, and incomplete metadata remain pending.
+export function officialAndroidDownload(catalog: Catalog): string | undefined {
+  const empty: Catalog = { checked: 0, files: {} };
+  if (!catalog.android || acceptOfficialCatalog(empty, {
+    tag: catalog.version, revision: catalog.revision, catalog,
+  }) !== catalog) return undefined;
+  return catalog.android;
+}

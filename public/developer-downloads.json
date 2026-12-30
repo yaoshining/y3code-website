@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "matetv": {
+    "kind": "developer-hap",
+    "signing": "unsigned",
+    "deviceInstallationVerified": false,
+    "sourceRevision": "a752022d02b17d29d3146cc5a57fa594852db960",
+    "nativeVersion": "1.0.0",
+    "sha256": "4839c0c1be90ecb40e9a37f5247b6a5462a20a266d7dcd44faebb1b21d2c557b",
+    "url": "https://github.com/yaoshining/y3code/releases/download/developer-matetv-a752022d-debug/Y3-Code-MateTV-developer-1.0.0-a752022d-debug-unsigned.hap",
+    "instructions": "https://github.com/yaoshining/y3code/releases/download/developer-matetv-a752022d-debug/SIGNING.md",
+    "checksums": "https://github.com/yaoshining/y3code/releases/download/developer-matetv-a752022d-debug/SHA256SUMS"
+  }
+}

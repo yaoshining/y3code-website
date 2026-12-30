@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { platforms } from '../src/lib/downloads';
+import { readFileSync } from 'node:fs';
+const catalog = JSON.parse(readFileSync(new URL('../public/developer-downloads.json', import.meta.url), 'utf8'));
 
 const tag = 'v0.1.0';
 const revision = 'a'.repeat(40);
@@ -42,11 +44,13 @@ test('mobile and TV cards are visible without pretending installers exist on eit
     await expect(download.locator('[data-android-pending]')).toHaveText(pending!);
     await expect(download.locator('[data-android-download]')).toBeHidden();
     await expect(download.locator('[data-android-download]')).not.toHaveAttribute('href', /.+/);
-    for (const platform of ['ios', 'matetv']) {
+    for (const platform of ['ios']) {
       const card = download.locator('[data-mobile-platform=' + platform + ']');
       await expect(card).toContainText(development!);
       await expect(card.locator('a')).toHaveCount(0);
     }
+    await expect(download.locator('[data-tv-download]')).toHaveAttribute('href', catalog.matetv.url);
+    await expect(download.locator('[data-mobile-platform=matetv] a').last()).toHaveAttribute('href', catalog.matetv.instructions);
     await expect(download.locator('a[data-target]')).toHaveCount(6);
   }
 });
@@ -60,10 +64,11 @@ test('a complete verified catalog enables only the Android download', async ({ p
   await expect(download.locator('[data-android-download]')).toBeVisible();
   await expect(download.locator('[data-android-download]')).toHaveAttribute('href', official.catalog.android);
   await expect(download.locator('[data-android-pending]')).toBeHidden();
-  for (const platform of ['ios', 'matetv']) {
+  for (const platform of ['ios']) {
     const card = download.locator('[data-mobile-platform=' + platform + ']');
     await expect(card).toContainText('In development');
     await expect(card.locator('a')).toHaveCount(0);
   }
   await expect(page.locator('#picker [data-android-download]')).toHaveAttribute('href', official.catalog.android);
+  await expect(page.locator('#picker [data-tv-download]')).toHaveAttribute('href', catalog.matetv.url);
 });

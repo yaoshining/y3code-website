@@ -10,5 +10,16 @@
     "url": "https://github.com/yaoshining/y3code/releases/download/developer-matetv-a752022d-debug/Y3-Code-MateTV-developer-1.0.0-a752022d-debug-unsigned.hap",
     "instructions": "https://github.com/yaoshining/y3code/releases/download/developer-matetv-a752022d-debug/SIGNING.md",
     "checksums": "https://github.com/yaoshining/y3code/releases/download/developer-matetv-a752022d-debug/SHA256SUMS"
+  },
+  "ios": {
+    "kind": "developer-ipa",
+    "signing": "unsigned",
+    "deviceInstallationVerified": false,
+    "sourceRevision": "2abc526b797ce320caf8ba6ca524f233d061c145",
+    "nativeVersion": "0.1.0",
+    "sha256": "22dcd33fa3ca1d38d39d04a5d0ac148613db14e50c820908100a90bdcf326f40",
+    "url": "https://github.com/yaoshining/y3code/releases/download/developer-ios-2abc526b-unsigned/Y3-Code-0.1.0-ios-arm64-developer-unsigned.ipa",
+    "instructions": "https://github.com/yaoshining/y3code/releases/download/developer-ios-2abc526b-unsigned/SIGNING.md",
+    "checksums": "https://github.com/yaoshining/y3code/releases/download/developer-ios-2abc526b-unsigned/SHA256SUMS"
   }
 }

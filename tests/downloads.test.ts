@@ -81,9 +81,27 @@ test('GitHub 请求失败时只保留仍有效的离线快照', async () => {
 
 test('official catalog rejects stale and changed-revision manifests', async () => {
   const { acceptOfficialCatalog, platforms } = await import('../src/lib/downloads.ts');
-  const mk = (tag: string, revision: string) => ({ tag, revision, catalog: {checked: 1, version: tag, revision, files: Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:`https://github.com/yaoshining/y3code/releases/download/${tag}/Y3-Code-${tag.slice(1)}-${id.split('-')[1]}.${ext}`}])))} });
+  const mk = (tag: string, revision: string) => ({ tag, revision, catalog: {checked: 1, version: tag, revision, files: Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:`https://github.com/yaoshining/y3code/releases/download/${tag}/Y3-Code-${ext==='AppImage'?'':tag.slice(1)+'-'}${id.split('-')[1]}.${ext}`}])))} });
   const current = mk('v0.2.0','a'.repeat(40)).catalog;
   assert.equal(acceptOfficialCatalog(current,mk('v0.1.0','b'.repeat(40))),current);
   assert.equal(acceptOfficialCatalog(current,mk('v0.2.0','b'.repeat(40))),current);
   assert.equal(acceptOfficialCatalog(current,mk('v0.3.0','c'.repeat(40))).version,'v0.3.0');
+});
+
+
+test('only a complete official release exposes the matching Android APK', async () => {
+  const { officialAndroidDownload, platforms } = await import('../src/lib/downloads.ts');
+  const version = 'v0.1.0', revision = 'a'.repeat(40), prefix = 'https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0';
+  const android = prefix + '-android.apk';
+  const files = Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:(ext==='AppImage'?prefix.replace(/-0\.1\.0$/, ''):prefix)+'-'+id.split('-')[1]+'.'+ext}])));
+  const complete = {checked:1, version, revision, files, android};
+  assert.equal(officialAndroidDownload(complete), android);
+  for (const invalid of [
+    { ...complete, revision: undefined },
+    { ...complete, android: undefined },
+    { ...complete, android: 'https://example.org/Y3-Code-0.1.0-android.apk' },
+    { ...complete, android: android.replace('0.1.0-android.apk','0.2.0-android.apk') },
+    { ...complete, files: {} },
+    { ...complete, version: 'nightly' },
+  ]) assert.equal(officialAndroidDownload(invalid), undefined);
 });

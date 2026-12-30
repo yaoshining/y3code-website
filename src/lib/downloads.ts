@@ -134,7 +134,18 @@ export function acceptOfficialCatalog(current: Catalog, manifest: any): Catalog 
     if (tag === current.version && current.revision && current.revision !== next.revision) return current;
   }
   const prefix = `https://github.com/yaoshining/y3code/releases/download/${tag}/`;
-  if (!platforms.every(({ext,builds})=>builds.every(({id})=>next.files?.[id]?.url === `${prefix}Y3-Code-${tag.slice(1)}-${id.split('-')[1]}.${ext}`))) return current;
+  if (!platforms.every(({ext,builds})=>builds.every(({id})=>next.files?.[id]?.url === `${prefix}Y3-Code-${ext==='AppImage'?'':tag.slice(1)+'-'}${id.split('-')[1]}.${ext}`))) return current;
   if (next.android && next.android !== `${prefix}Y3-Code-${tag.slice(1)}-android.apk`) return current;
   return next;
+}
+
+
+// Only the synchronized, complete official release catalog can expose an APK.
+// Preview artifacts, mismatched versions, and incomplete metadata remain pending.
+export function officialAndroidDownload(catalog: Catalog): string | undefined {
+  const empty: Catalog = { checked: 0, files: {} };
+  if (!catalog.android || acceptOfficialCatalog(empty, {
+    tag: catalog.version, revision: catalog.revision, catalog,
+  }) !== catalog) return undefined;
+  return catalog.android;
 }

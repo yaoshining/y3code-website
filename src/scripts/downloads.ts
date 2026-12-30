@@ -1,4 +1,4 @@
-import { available, acceptOfficialCatalog, getCatalog, detectOS, platforms, type Catalog, type Target } from '../lib/downloads';
+import { available, acceptOfficialCatalog, officialAndroidDownload, getCatalog, detectOS, platforms, type Catalog, type Target } from '../lib/downloads';
 import { links, base } from '../lib/site';
 
 const section = document.querySelector<HTMLElement>('#download')!;
@@ -36,11 +36,14 @@ function render() {
   document.querySelectorAll('[data-notice]').forEach(p => {
     if (p.textContent?.trim() !== message) p.textContent = message;
   });
+  const androidUrl = officialAndroidDownload(catalog);
   document.querySelectorAll<HTMLAnchorElement>('[data-android-download]').forEach(link => {
-    const url = catalog.android;
-    const valid = !!url && /^https:\/\/github\.com\/yaoshining\/y3code\/releases\/download\/v[\d.]+\/Y3-Code-[\d.]+-android\.apk$/.test(url);
-    link.hidden = !valid;
-    if (valid) link.href = url;
+    link.hidden = !androidUrl;
+    if (androidUrl) link.href = androidUrl;
+    else link.removeAttribute('href');
+  });
+  document.querySelectorAll<HTMLElement>('[data-android-pending]').forEach(status => {
+    status.hidden = !!androidUrl;
   });
   document.querySelectorAll<HTMLAnchorElement>('[data-release-changelog]').forEach(link => {link.hidden = !catalog.revision;});
   for (const link of packages) {

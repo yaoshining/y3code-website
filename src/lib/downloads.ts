@@ -21,6 +21,14 @@ const repo = 'yaoshining/y3code';
 const github = 'https://github.com/' + repo;
 const api = 'https://api.github.com/repos/' + repo;
 const targets = platforms.flatMap(os => os.builds.map(b => b.id));
+const stableTag = /^v(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/;
+
+// Electron Builder's AppImage target uses Linux's native x86_64 name and
+// an unversioned filename. The release tag in the URL binds the version.
+function installerName(tag: string, id: Target, ext: typeof platforms[number]['ext']) {
+  const arch = id === 'linux-x64' ? 'x86_64' : id.split('-')[1];
+  return `Y3-Code-${ext === 'AppImage' ? '' : tag.slice(1) + '-'}${arch}.${ext}`;
+}
 
 interface Release {
   tag_name: string;
@@ -33,13 +41,12 @@ interface Artifact { id: number; name: string; expired: boolean; expires_at: str
 
 export function stableRelease(releases: Release[]): Catalog | undefined {
   for (const release of releases) {
-    if (release.draft || release.prerelease || !/^[\w.-]+$/.test(release.tag_name)) continue;
+    if (release.draft || release.prerelease || !stableTag.test(release.tag_name)) continue;
     const files: Files = {};
     for (const { builds, ext } of platforms) {
       for (const { id } of builds) {
-        const suffix = '-' + id.split('-')[1] + '.' + ext;
-        const asset = release.assets.find(a => a.state === 'uploaded' && a.size > 0 &&
-          /^Y3-Code-(?:\d[\w.-]*-)?(?:arm64|x64)\.(dmg|exe|AppImage)$/.test(a.name) && a.name.endsWith(suffix));
+        const name = installerName(release.tag_name, id, ext);
+        const asset = release.assets.find(a => a.state === 'uploaded' && a.size > 0 && a.name === name);
         if (asset) files[id] = { url: github + '/releases/download/' + release.tag_name + '/' + asset.name };
       }
     }
@@ -126,7 +133,7 @@ export function detectOS(ua: string, touchPoints: number) {
 export function acceptOfficialCatalog(current: Catalog, manifest: any): Catalog {
   const tag = manifest?.tag;
   const next = manifest?.catalog;
-  if (typeof tag !== 'string' || !/^v(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/.test(tag) || next?.version !== tag || !/^[a-f0-9]{40}$/.test(next.revision) || next.revision !== manifest.revision) return current;
+  if (typeof tag !== 'string' || !stableTag.test(tag) || next?.version !== tag || !/^[a-f0-9]{40}$/.test(next.revision) || next.revision !== manifest.revision) return current;
   if (current.version && /^v?(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/.test(current.version)) {
     const a = tag.slice(1).split('.').map(Number), b = current.version.replace(/^v/, '').split('.').map(Number);
     const difference = a.findIndex((n,i)=>n!==b[i]);
@@ -134,7 +141,7 @@ export function acceptOfficialCatalog(current: Catalog, manifest: any): Catalog 
     if (tag === current.version && current.revision && current.revision !== next.revision) return current;
   }
   const prefix = `https://github.com/yaoshining/y3code/releases/download/${tag}/`;
-  if (!platforms.every(({ext,builds})=>builds.every(({id})=>next.files?.[id]?.url === `${prefix}Y3-Code-${ext==='AppImage'?'':tag.slice(1)+'-'}${id.split('-')[1]}.${ext}`))) return current;
+  if (!platforms.every(({ext,builds})=>builds.every(({id})=>next.files?.[id]?.url === prefix + installerName(tag, id, ext)))) return current;
   if (next.android && next.android !== `${prefix}Y3-Code-${tag.slice(1)}-android.apk`) return current;
   return next;
 }

@@ -20,7 +20,8 @@ test('过期的开发包不可用；稳定版本不受有效期限制', () => {
 
 test('只接受 Y3 正式版桌面安装包，不混入上游、CLI、预发布和草稿', () => {
   const assets = ['T3-Code-1.0.0-x64.exe', 'y3-linux-x64.tar.gz', 'Y3-Code-Nightly-x64.AppImage',
-    'Y3-Code-1.1.0-arm64.dmg', 'Y3-Code-1.1.0-x64.AppImage', 'Y3-Code-1.1.0-arm64.exe']
+    'Y3-Code-1.1.0-arm64.dmg', 'Y3-Code-x86_64.AppImage', 'Y3-Code-1.1.0-arm64.exe', 'Y3-Code-arm64.AppImage',
+    'Y3-Code-1.1.1-x64.exe', 'Y3-Code-x64.AppImage', 'Y3-Code-1.1.0-x64.AppImage']
     .map(name => ({ name, size: 10, state: 'uploaded' }));
   const stable = { tag_name: 'v1.1.0', prerelease: false, draft: false, assets };
   const result = stableRelease([
@@ -29,8 +30,12 @@ test('只接受 Y3 正式版桌面安装包，不混入上游、CLI、预发布�
     { ...stable, tag_name: 'v1.2', assets: assets.slice(0,3) }, stable,
   ]);
   assert.equal(result?.version, 'v1.1.0');
-  assert.deepEqual(Object.keys(result.files).sort(), ['linux-x64', 'mac-arm64', 'windows-arm64']);
+  assert.deepEqual(Object.keys(result.files).sort(), ['linux-arm64', 'linux-x64', 'mac-arm64', 'windows-arm64']);
   assert.equal(result.files['mac-arm64']?.url, 'https://github.com/yaoshining/y3code/releases/download/v1.1.0/Y3-Code-1.1.0-arm64.dmg');
+  assert.equal(result.files['linux-x64']?.url, 'https://github.com/yaoshining/y3code/releases/download/v1.1.0/Y3-Code-x86_64.AppImage');
+  assert.equal(result.files['linux-arm64']?.url, 'https://github.com/yaoshining/y3code/releases/download/v1.1.0/Y3-Code-arm64.AppImage');
+  assert.equal(stableRelease([{...stable, tag_name:'v1.1', assets}]), undefined);
+  assert.equal(stableRelease([{...stable, assets: assets.filter(a => a.name === 'Y3-Code-x64.AppImage' || a.name === 'Y3-Code-1.1.0-x64.AppImage' || a.name === 'Y3-Code-1.1.1-x64.exe')}]), undefined);
 });
 
 test('仅从同仓库的成功工作流解析，跳过过期产物并回溯单架构构建', async () => {
@@ -81,7 +86,7 @@ test('GitHub 请求失败时只保留仍有效的离线快照', async () => {
 
 test('official catalog rejects stale and changed-revision manifests', async () => {
   const { acceptOfficialCatalog, platforms } = await import('../src/lib/downloads.ts');
-  const mk = (tag: string, revision: string) => ({ tag, revision, catalog: {checked: 1, version: tag, revision, files: Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:`https://github.com/yaoshining/y3code/releases/download/${tag}/Y3-Code-${ext==='AppImage'?'':tag.slice(1)+'-'}${id.split('-')[1]}.${ext}`}])))} });
+  const mk = (tag: string, revision: string) => ({ tag, revision, catalog: {checked: 1, version: tag, revision, files: Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:`https://github.com/yaoshining/y3code/releases/download/${tag}/Y3-Code-${ext==='AppImage'?'':tag.slice(1)+'-'}${id==='linux-x64'?'x86_64':id.split('-')[1]}.${ext}`}])))} });
   const current = mk('v0.2.0','a'.repeat(40)).catalog;
   assert.equal(acceptOfficialCatalog(current,mk('v0.1.0','b'.repeat(40))),current);
   assert.equal(acceptOfficialCatalog(current,mk('v0.2.0','b'.repeat(40))),current);
@@ -93,7 +98,7 @@ test('only a complete official release exposes the matching Android APK', async 
   const { officialAndroidDownload, platforms } = await import('../src/lib/downloads.ts');
   const version = 'v0.1.0', revision = 'a'.repeat(40), prefix = 'https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0';
   const android = prefix + '-android.apk';
-  const files = Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:(ext==='AppImage'?prefix.replace(/-0\.1\.0$/, ''):prefix)+'-'+id.split('-')[1]+'.'+ext}])));
+  const files = Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:(ext==='AppImage'?prefix.replace(/-0\.1\.0$/, ''):prefix)+'-'+(id==='linux-x64'?'x86_64':id.split('-')[1])+'.'+ext}])));
   const complete = {checked:1, version, revision, files, android};
   assert.equal(officialAndroidDownload(complete), android);
   for (const invalid of [
@@ -104,4 +109,31 @@ test('only a complete official release exposes the matching Android APK', async 
     { ...complete, files: {} },
     { ...complete, version: 'nightly' },
   ]) assert.equal(officialAndroidDownload(invalid), undefined);
+});
+
+
+test('official catalog binds both canonical Linux AppImages to the exact stable release tag', async () => {
+  const { acceptOfficialCatalog } = await import('../src/lib/downloads.ts');
+  const tag = 'v0.1.0', revision = 'a'.repeat(40);
+  const prefix = 'https://github.com/yaoshining/y3code/releases/download/' + tag + '/';
+  const manifest = {tag, revision, catalog: {checked: 1, version: tag, revision, files: {
+    'linux-x64': {url: prefix+'Y3-Code-x86_64.AppImage'},
+    'linux-arm64': {url: prefix+'Y3-Code-arm64.AppImage'},
+    'mac-x64': {url: prefix+'Y3-Code-0.1.0-x64.dmg'},
+    'mac-arm64': {url: prefix+'Y3-Code-0.1.0-arm64.dmg'},
+    'windows-x64': {url: prefix+'Y3-Code-0.1.0-x64.exe'},
+    'windows-arm64': {url: prefix+'Y3-Code-0.1.0-arm64.exe'},
+  }}};
+  const empty = {checked: 0, files: {}};
+  assert.equal(acceptOfficialCatalog(empty,manifest), manifest.catalog);
+  for (const url of [
+    prefix+'Y3-Code-x64.AppImage',
+    prefix+'Y3-Code-0.1.0-x86_64.AppImage',
+    prefix+'Y3-Code-arm64.AppImage',
+    prefix.replace(tag,'v0.0.9')+'Y3-Code-x86_64.AppImage',
+    'https://example.org/Y3-Code-x86_64.AppImage',
+  ]) {
+    const files = {...manifest.catalog.files, 'linux-x64': {url}};
+    assert.equal(acceptOfficialCatalog(empty,{...manifest,catalog:{...manifest.catalog,files}}),empty);
+  }
 });

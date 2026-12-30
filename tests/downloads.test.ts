@@ -81,7 +81,7 @@ test('GitHub 请求失败时只保留仍有效的离线快照', async () => {
 
 test('official catalog rejects stale and changed-revision manifests', async () => {
   const { acceptOfficialCatalog, platforms } = await import('../src/lib/downloads.ts');
-  const mk = (tag: string, revision: string) => ({ tag, revision, catalog: {checked: 1, version: tag, revision, files: Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:`https://github.com/yaoshining/y3code/releases/download/${tag}/Y3-Code-${tag.slice(1)}-${id.split('-')[1]}.${ext}`}])))} });
+  const mk = (tag: string, revision: string) => ({ tag, revision, catalog: {checked: 1, version: tag, revision, files: Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:`https://github.com/yaoshining/y3code/releases/download/${tag}/Y3-Code-${ext==='AppImage'?'':tag.slice(1)+'-'}${id.split('-')[1]}.${ext}`}])))} });
   const current = mk('v0.2.0','a'.repeat(40)).catalog;
   assert.equal(acceptOfficialCatalog(current,mk('v0.1.0','b'.repeat(40))),current);
   assert.equal(acceptOfficialCatalog(current,mk('v0.2.0','b'.repeat(40))),current);

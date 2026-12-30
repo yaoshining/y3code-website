@@ -4,7 +4,7 @@ import { officialAndroidDownload, platforms, type Catalog } from '../lib/downloa
 import { labels, links, home, base, type Lang } from '../lib/site';
 import BrandIcon from './BrandIcon.astro';
 import developerCatalog from '../../public/developer-downloads.json';
-import { mateTvDeveloperDownload } from '../lib/developer-downloads';
+import { iosDeveloperDownload, mateTvDeveloperDownload } from '../lib/developer-downloads';
 
 interface Props { lang: Lang; catalog: Catalog; compact?: boolean }
 const { lang, catalog, compact = false } = Astro.props;
@@ -13,16 +13,17 @@ const count = Object.keys(catalog.files).length;
 const Icon = compact ? Download : ArrowDownToLine;
 const androidUrl = officialAndroidDownload(catalog);
 const tvDownload = mateTvDeveloperDownload(developerCatalog);
+const iosDownload = iosDeveloperDownload(developerCatalog);
 const mobile = lang === 'en' ? {
   title: 'Mobile & TV', firstRelease: 'Awaiting first release',
   development: 'In development',
   iosDetails: 'Awaiting signed distribution', tvDetails: 'Awaiting signed release',
-  downloadAndroid: 'Download APK', downloadTv: 'Developer HAP', selfSign: 'Self-signing instructions',
+  downloadAndroid: 'Download APK', downloadTv: 'Developer HAP', downloadIos: 'Developer IPA', selfSign: 'Self-signing instructions',
 } : {
   title: '移动端与电视', firstRelease: '待首发',
   development: '开发中',
   iosDetails: '待正式签名与分发', tvDetails: '待正式签名发布',
-  downloadAndroid: '下载 APK', downloadTv: '下载 HAP', selfSign: '开发者自行签名安装说明',
+  downloadAndroid: '下载 APK', downloadTv: '下载 HAP', downloadIos: '下载 IPA', selfSign: '开发者自行签名安装说明',
 };
 ---
 <p class="body-copy message" aria-live="polite" data-notice>
@@ -58,8 +59,15 @@ const mobile = lang === 'en' ? {
     </article>
     <article class="mobile-platform" data-mobile-platform="ios">
       <h4 class="row"><TabletSmartphone size="1.3em" aria-hidden="true"/> iOS</h4>
-      <span class="mobile-status">{mobile.development}</span>
-      <p class="mobile-platform-detail">{mobile.iosDetails}</p>
+      {iosDownload ? <>
+        <a class="mobile-package row" data-ios-download href={iosDownload.url}>
+          {mobile.downloadIos}<Download size="1.2em" aria-hidden="true"/>
+        </a>
+        <p class="mobile-platform-detail"><a href={iosDownload.instructions} target="_blank" rel="noopener noreferrer">{mobile.selfSign}</a></p>
+      </> : <>
+        <span class="mobile-status">{mobile.development}</span>
+        <p class="mobile-platform-detail">{mobile.iosDetails}</p>
+      </>}
     </article>
     <article class="mobile-platform" data-mobile-platform="matetv">
       <h4 class="row"><Tv size="1.3em" aria-hidden="true"/> MateTV <code>HarmonyOS</code></h4>

@@ -31,11 +31,11 @@ test.beforeEach(async ({ page }) => {
   }
 });
 
-test('mobile and TV cards are visible without pretending installers exist on either language', async ({ page }) => {
+test('developer IPA/HAP links are real while Android awaits the first official release', async ({ page }) => {
   await page.route('**/version.json', route => route.fulfill({ json: null }));
-  for (const [url, pending, development] of [
-    ['/', '待首发', '开发中'],
-    ['/en/', 'Awaiting first release', 'In development'],
+  for (const [url, pending] of [
+    ['/', '待首发'],
+    ['/en/', 'Awaiting first release'],
   ]) {
     await page.goto(url!);
     const download = page.locator('#download');
@@ -44,18 +44,15 @@ test('mobile and TV cards are visible without pretending installers exist on eit
     await expect(download.locator('[data-android-pending]')).toHaveText(pending!);
     await expect(download.locator('[data-android-download]')).toBeHidden();
     await expect(download.locator('[data-android-download]')).not.toHaveAttribute('href', /.+/);
-    for (const platform of ['ios']) {
-      const card = download.locator('[data-mobile-platform=' + platform + ']');
-      await expect(card).toContainText(development!);
-      await expect(card.locator('a')).toHaveCount(0);
-    }
+    await expect(download.locator('[data-ios-download]')).toHaveAttribute('href', catalog.ios.url);
+    await expect(download.locator('[data-mobile-platform=ios] a').last()).toHaveAttribute('href', catalog.ios.instructions);
     await expect(download.locator('[data-tv-download]')).toHaveAttribute('href', catalog.matetv.url);
     await expect(download.locator('[data-mobile-platform=matetv] a').last()).toHaveAttribute('href', catalog.matetv.instructions);
     await expect(download.locator('a[data-target]')).toHaveCount(6);
   }
 });
 
-test('a complete verified catalog enables only the Android download', async ({ page }) => {
+test('a complete verified catalog enables Android without changing developer links', async ({ page }) => {
   await page.route('**/version.json', route => route.fulfill({ json: official }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/en/');
@@ -64,11 +61,9 @@ test('a complete verified catalog enables only the Android download', async ({ p
   await expect(download.locator('[data-android-download]')).toBeVisible();
   await expect(download.locator('[data-android-download]')).toHaveAttribute('href', official.catalog.android);
   await expect(download.locator('[data-android-pending]')).toBeHidden();
-  for (const platform of ['ios']) {
-    const card = download.locator('[data-mobile-platform=' + platform + ']');
-    await expect(card).toContainText('In development');
-    await expect(card.locator('a')).toHaveCount(0);
-  }
+  await expect(download.locator('[data-ios-download]')).toHaveAttribute('href', catalog.ios.url);
+  await expect(download.locator('[data-mobile-platform=ios] a').last()).toHaveAttribute('href', catalog.ios.instructions);
   await expect(page.locator('#picker [data-android-download]')).toHaveAttribute('href', official.catalog.android);
   await expect(page.locator('#picker [data-tv-download]')).toHaveAttribute('href', catalog.matetv.url);
+  await expect(page.locator('#picker [data-ios-download]')).toHaveAttribute('href', catalog.ios.url);
 });

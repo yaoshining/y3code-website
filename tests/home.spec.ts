@@ -154,7 +154,11 @@ for (const invalidMetadata of [false,true]) test('过期包回退到源码，刷
   await page.route('https://api.github.com/repos/yaoshining/y3code/releases?*', route =>
     route.fulfill({ json: [{
       tag_name: 'v1.0.0', draft: false, prerelease: false,
-      assets: [{ name: 'Y3-Code-x64.exe', state: 'uploaded', size: 1024 }],
+      assets: [
+        { name: 'Y3-Code-1.0.0-x64.exe', state: 'uploaded', size: 1024 },
+        { name: 'Y3-Code-x86_64.AppImage', state: 'uploaded', size: 1024 },
+        { name: 'Y3-Code-x64.AppImage', state: 'uploaded', size: 1024 },
+      ],
     }] }));
   await page.route('/', async route => {
     const response = await route.fetch();
@@ -172,9 +176,12 @@ for (const invalidMetadata of [false,true]) test('过期包回退到源码，刷
   for (const scope of ['#download', '#picker']) {
     const container = page.locator(scope);
     await expect(container.locator('[data-notice]')).toContainText('正式版 · v1.0.0');
-    await expect(container.locator('[data-available="no"]')).toHaveCount(5);
-    await expect(container.locator('[data-available="yes"]')).toHaveAttribute(
-      'href', 'https://github.com/yaoshining/y3code/releases/download/v1.0.0/Y3-Code-x64.exe');
+    await expect(container.locator('[data-available="no"]')).toHaveCount(4);
+    await expect(container.locator('[data-available="yes"]')).toHaveCount(2);
+    await expect(container.locator('[data-target=windows-x64]')).toHaveAttribute(
+      'href', 'https://github.com/yaoshining/y3code/releases/download/v1.0.0/Y3-Code-1.0.0-x64.exe');
+    await expect(container.locator('[data-target=linux-x64]')).toHaveAttribute(
+      'href', 'https://github.com/yaoshining/y3code/releases/download/v1.0.0/Y3-Code-x86_64.AppImage');
   }
 });
 
@@ -330,7 +337,7 @@ test('正式版下载含 Android 和更新日志，320/390px 下链接不溢出'
   const prefix = 'https://github.com/yaoshining/y3code/releases/download/' + tag + '/';
   const files = Object.fromEntries(['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64'].map(id => {
     const [os,arch] = id.split('-');
-    return [id,{url:prefix + `Y3-Code-${os==='linux'?'':'0.1.0-'}${arch}.${{mac:'dmg',windows:'exe',linux:'AppImage'}[os as 'mac'|'windows'|'linux']}`}];
+    return [id,{url:prefix + `Y3-Code-${os==='linux'?'':'0.1.0-'}${id==='linux-x64'?'x86_64':arch}.${{mac:'dmg',windows:'exe',linux:'AppImage'}[os as 'mac'|'windows'|'linux']}`}];
   }));
   const android = prefix + 'Y3-Code-0.1.0-android.apk';
   await page.route('**/version.json', route=>route.fulfill({json:{tag,revision,catalog:{checked:1,version:tag,revision,files,android}}}));
@@ -346,6 +353,8 @@ test('正式版下载含 Android 和更新日志，320/390px 下链接不溢出'
   const guides = page.locator('#download .guides');
   const mobile = page.locator('#download .mobile-platforms');
   await expect(mobile.locator('[data-android-download]')).toHaveAttribute('href',android);
+  await expect(page.locator('#download [data-target=linux-x64]')).toHaveAttribute('href',prefix+'Y3-Code-x86_64.AppImage');
+  await expect(page.locator('#download [data-target=linux-arm64]')).toHaveAttribute('href',prefix+'Y3-Code-arm64.AppImage');
   await expect(mobile.locator('a:visible')).toHaveCount(5);
   await expect(guides.locator('a:visible')).toHaveCount(3);
   await expect(guides.locator('.guide')).toHaveCount(1);

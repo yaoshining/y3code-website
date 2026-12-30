@@ -13,7 +13,7 @@ const official = {
     version: tag,
     revision,
     files: Object.fromEntries(platforms.flatMap(({ ext, builds }) =>
-      builds.map(({ id }) => [id, { url: (ext==='AppImage'?prefix.replace(/-0\.1\.0$/, ''):prefix) + '-' + id.split('-')[1] + '.' + ext }]))),
+      builds.map(({ id }) => [id, { url: (ext==='AppImage'?prefix.replace(/-0\.1\.0$/, ''):prefix) + '-' + (id==='linux-x64'?'x86_64':id.split('-')[1]) + '.' + ext }]))),
     android: prefix + '-android.apk',
   },
 };
@@ -59,6 +59,8 @@ test('a complete verified catalog enables Android without changing developer lin
   const download = page.locator('#download');
   await download.scrollIntoViewIfNeeded();
   await expect(download.locator('[data-android-download]')).toBeVisible();
+  await expect(download.locator('[data-target=linux-x64]')).toHaveAttribute('href', 'https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-x86_64.AppImage');
+  await expect(download.locator('[data-target=linux-arm64]')).toHaveAttribute('href', 'https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-arm64.AppImage');
   await expect(download.locator('[data-android-download]')).toHaveAttribute('href', official.catalog.android);
   await expect(download.locator('[data-android-pending]')).toBeHidden();
   await expect(download.locator('[data-ios-download]')).toHaveAttribute('href', catalog.ios.url);

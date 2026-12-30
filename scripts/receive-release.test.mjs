@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {validate,preventRollback,updateChangelog} from './receive-release.mjs';
 const tag='v0.1.0', base='https://github.com/yaoshining/y3code/releases/';
-const assets=['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64'].map(target=>{const [os,arch]=target.split('-');const name=`Y3-Code-${os==='linux'?'':'0.1.0-'}${arch}.${{mac:'dmg',windows:'exe',linux:'AppImage'}[os]}`;return {target,name,url:base+'download/'+tag+'/'+name,sha256:'a'.repeat(64)};});
+const assets=['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64'].map(target=>{const [os,arch]=target.split('-');const name=`Y3-Code-${os==='linux'?'':'0.1.0-'}${target==='linux-x64'?'x86_64':arch}.${{mac:'dmg',windows:'exe',linux:'AppImage'}[os]}`;return {target,name,url:base+'download/'+tag+'/'+name,sha256:'a'.repeat(64)};});
 const apk={name:'Y3-Code-0.1.0-android.apk',url:base+'download/'+tag+'/Y3-Code-0.1.0-android.apk',sha256:'a'.repeat(64)};
 assets.push(apk);
 const manifest={schemaVersion:1,tag,version:'0.1.0',revision:'b'.repeat(40),publishedAt:'2026-12-29T00:00:00Z',releaseUrl:base+'tag/'+tag,assets};
@@ -29,3 +29,13 @@ test('changelog prepends next release and replay is idempotent',()=>{const first
 test('reject unsafe or noncanonical semver tag',()=>{for (const tag of ['v0001.0.0','v9007199254740993.0.0']) assert.throws(()=>validate({...release,tag_name:tag},{...manifest,tag,version:tag.slice(1)},tag));});
 
 test('reject versioned Linux AppImage, preserve canonical updater name',()=>{const old=assets.find(a=>a.target==='linux-arm64');const bad={...old,name:'Y3-Code-0.1.0-arm64.AppImage',url:base+'download/'+tag+'/Y3-Code-0.1.0-arm64.AppImage'};assert.throws(()=>validate({...release,assets:[...release.assets.filter(a=>a.name!==old.name),{...bad,state:'uploaded',size:10}]},{...manifest,assets:assets.map(a=>a===old?bad:a)},tag),/Installer target mismatch/);assert.equal(validate(release,manifest,tag).catalog.files['linux-arm64'].url,base+'download/'+tag+'/Y3-Code-arm64.AppImage');});
+
+
+test('require canonical Linux x86_64 AppImage instead of x64 or a versioned filename',()=>{
+  const old=assets.find(a=>a.target==='linux-x64');
+  assert.equal(validate(release,manifest,tag).catalog.files['linux-x64'].url,base+'download/'+tag+'/Y3-Code-x86_64.AppImage');
+  for(const name of ['Y3-Code-x64.AppImage','Y3-Code-0.1.0-x86_64.AppImage','Y3-Code-0.1.0-x64.AppImage']){
+    const bad={...old,name,url:base+'download/'+tag+'/'+name};
+    assert.throws(()=>validate({...release,assets:[...release.assets.filter(a=>a.name!==old.name),{...bad,state:'uploaded',size:10}]},{...manifest,assets:assets.map(a=>a===old?bad:a)},tag),/Installer target mismatch/);
+  }
+});

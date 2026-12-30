@@ -18,7 +18,8 @@ export function validate(release, manifest, tag) {
       if (!targets.delete(asset.target)) throw Error('Invalid or duplicate target');
       const [platform, arch] = asset.target.split('-');
       const ext = {mac:'dmg', windows:'exe', linux:'AppImage'}[platform];
-      if (asset.name !== `Y3-Code-${platform==='linux'?'':manifest.version+'-'}${arch}.${ext}`) throw Error('Installer target mismatch');
+      const installerArch = asset.target === 'linux-x64' ? 'x86_64' : arch;
+      if (asset.name !== `Y3-Code-${platform==='linux'?'':manifest.version+'-'}${installerArch}.${ext}`) throw Error('Installer target mismatch');
       files[asset.target] = {url:asset.url};
     }
   }

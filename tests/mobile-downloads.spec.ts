@@ -11,7 +11,7 @@ const official = {
     version: tag,
     revision,
     files: Object.fromEntries(platforms.flatMap(({ ext, builds }) =>
-      builds.map(({ id }) => [id, { url: prefix + '-' + id.split('-')[1] + '.' + ext }]))),
+      builds.map(({ id }) => [id, { url: (ext==='AppImage'?prefix.replace(/-0\.1\.0$/, ''):prefix) + '-' + id.split('-')[1] + '.' + ext }]))),
     android: prefix + '-android.apk',
   },
 };

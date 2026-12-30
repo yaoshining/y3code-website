@@ -330,7 +330,7 @@ test('正式版下载含 Android 和更新日志，320/390px 下链接不溢出'
   const prefix = 'https://github.com/yaoshining/y3code/releases/download/' + tag + '/';
   const files = Object.fromEntries(['mac-arm64','mac-x64','windows-arm64','windows-x64','linux-arm64','linux-x64'].map(id => {
     const [os,arch] = id.split('-');
-    return [id,{url:prefix + `Y3-Code-0.1.0-${arch}.${{mac:'dmg',windows:'exe',linux:'AppImage'}[os as 'mac'|'windows'|'linux']}`}];
+    return [id,{url:prefix + `Y3-Code-${os==='linux'?'':'0.1.0-'}${arch}.${{mac:'dmg',windows:'exe',linux:'AppImage'}[os as 'mac'|'windows'|'linux']}`}];
   }));
   const android = prefix + 'Y3-Code-0.1.0-android.apk';
   await page.route('**/version.json', route=>route.fulfill({json:{tag,revision,catalog:{checked:1,version:tag,revision,files,android}}}));

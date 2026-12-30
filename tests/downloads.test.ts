@@ -93,7 +93,7 @@ test('only a complete official release exposes the matching Android APK', async 
   const { officialAndroidDownload, platforms } = await import('../src/lib/downloads.ts');
   const version = 'v0.1.0', revision = 'a'.repeat(40), prefix = 'https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0';
   const android = prefix + '-android.apk';
-  const files = Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:prefix+'-'+id.split('-')[1]+'.'+ext}])));
+  const files = Object.fromEntries(platforms.flatMap(({ext,builds})=>builds.map(({id})=>[id,{url:(ext==='AppImage'?prefix.replace(/-0\.1\.0$/, ''):prefix)+'-'+id.split('-')[1]+'.'+ext}])));
   const complete = {checked:1, version, revision, files, android};
   assert.equal(officialAndroidDownload(complete), android);
   for (const invalid of [

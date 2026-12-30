@@ -1,1 +1,185 @@
-null
+{
+  "schemaVersion": 1,
+  "signingPolicy": "oss",
+  "signing": {
+    "mac-arm64": {
+      "scheme": "macos-ad-hoc",
+      "osTrusted": false,
+      "notarized": false
+    },
+    "mac-x64": {
+      "scheme": "macos-ad-hoc",
+      "osTrusted": false,
+      "notarized": false
+    },
+    "windows-arm64": {
+      "scheme": "windows-self-signed",
+      "osTrusted": false,
+      "certSha256": "cad96e30a66c0a7051736b5a95c17536d40ee55f4037c7af9c44809d4f1feef8"
+    },
+    "windows-x64": {
+      "scheme": "windows-self-signed",
+      "osTrusted": false,
+      "certSha256": "cad96e30a66c0a7051736b5a95c17536d40ee55f4037c7af9c44809d4f1feef8"
+    },
+    "linux-arm64": {
+      "scheme": "linux-no-platform-signature",
+      "osTrusted": false
+    },
+    "linux-x64": {
+      "scheme": "linux-no-platform-signature",
+      "osTrusted": false
+    },
+    "android": {
+      "scheme": "android-release-keystore",
+      "osTrusted": false,
+      "certSha256": "676ea775924678e003df00b5f4ba17bbe9ecc16afbf9aa851f01e3c4cdfa2e26",
+      "versionCode": 1000001000
+    }
+  },
+  "tag": "v0.1.0",
+  "version": "0.1.0",
+  "revision": "e2693474d6dc069b04e14585329af7768449f9e2",
+  "publishedAt": "2026-12-30T06:04:11Z",
+  "releaseUrl": "https://github.com/yaoshining/y3code/releases/tag/v0.1.0",
+  "notesMarkdown": "- Y3 Code 首次正式发布。提供 macOS（Intel/Apple Silicon）、Windows 和 Linux 的 x64/ARM64 安装包，以及 Android APK。\n- 下载页提供发布说明、平台安装包及 SHA-256 校验。桌面正式版本自此按语义化版本更新。\n- 已装较高版本号的开发预览版（如 0.1.16）不会被自动降级到 0.1.0。请先保留现有版本及数据；应用数据兼容性未验证，不要直接覆盖或清空数据。\n\n- 本次采用开源项目本地签名：macOS ad-hoc（未经 Apple 公证）、Windows 项目自签名，Android 专用正式签名；系统首次安装可能提示确认。请从官方下载并核对 SHA-256。受管理设备请遵循管理员的安全策略。旧 Android debug APK 与正式签名不同，无法覆盖安装；先备份配置及确认可重新配对，再自行迁移。\n",
+  "assets": [
+    {
+      "name": "Y3-Code-0.1.0-amd64.deb",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-amd64.deb",
+      "sha256": "23664ad6924afe85199995e153cdd6f7270e9c5dd02e5050d46671b72725a40c"
+    },
+    {
+      "name": "Y3-Code-0.1.0-android.apk",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-android.apk",
+      "sha256": "a2042bc76e1a4464008c5697c36e13a7a2fa3c2467021adec2f5e75327175fdd"
+    },
+    {
+      "name": "Y3-Code-0.1.0-arm64.deb",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.deb",
+      "sha256": "2ed107928f196fd89bd45ccd167479fab35b175d8fcaa8a0ccee580b409d71b3"
+    },
+    {
+      "name": "Y3-Code-0.1.0-arm64.dmg",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.dmg",
+      "sha256": "540c453b3b6d276f82a2c95a7fd6e35efea95a235623b2d14d8e766127d9074b",
+      "target": "mac-arm64"
+    },
+    {
+      "name": "Y3-Code-0.1.0-arm64.dmg.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.dmg.blockmap",
+      "sha256": "f0040e8084fdca4db6c42735fc972018bb417a8bf3c8548bf59daa1703456c47"
+    },
+    {
+      "name": "Y3-Code-0.1.0-arm64.exe",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.exe",
+      "sha256": "4d1f1fdf4aff603f4bf8fc3710f1c4436c794ab679e37e27411749c779eaa23a",
+      "target": "windows-arm64"
+    },
+    {
+      "name": "Y3-Code-0.1.0-arm64.exe.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.exe.blockmap",
+      "sha256": "d0178f8b84aaa1e914f7e1e475a72a348ae191bb981e06c2bf19290d3847f112"
+    },
+    {
+      "name": "Y3-Code-0.1.0-arm64.zip",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.zip",
+      "sha256": "853f6582a9c33d851f0501e3ebdb22fd993a6bf8f0f4489b421b8bc6e3967919"
+    },
+    {
+      "name": "Y3-Code-0.1.0-arm64.zip.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.zip.blockmap",
+      "sha256": "7b12bd1bb314b4ce809db4966b58d4415de061f339ddb9f5f33b976b63372683"
+    },
+    {
+      "name": "Y3-Code-0.1.0-x64.dmg",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.dmg",
+      "sha256": "b74cddd1aa87bb5d36bd1a128878a046dd48af78901a9f981677ce30697cb444",
+      "target": "mac-x64"
+    },
+    {
+      "name": "Y3-Code-0.1.0-x64.dmg.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.dmg.blockmap",
+      "sha256": "cacc40215939ed99ba598df80752f77e2d33dc94ea7c8d6070d91b9902e5d692"
+    },
+    {
+      "name": "Y3-Code-0.1.0-x64.exe",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.exe",
+      "sha256": "3f72fa25f5715509f4c23fd24398892d8bf44bdb8afb022c786000357cd4492e",
+      "target": "windows-x64"
+    },
+    {
+      "name": "Y3-Code-0.1.0-x64.exe.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.exe.blockmap",
+      "sha256": "917f0576b77f14107b2c61994fe827306e3e6e0fe3fe9fee3d76dc5e61174737"
+    },
+    {
+      "name": "Y3-Code-0.1.0-x64.zip",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.zip",
+      "sha256": "27e4f94f01f5cd683141cf19072137ab0eb2fc3c4fb1756ca1b49e8603b9b9b3"
+    },
+    {
+      "name": "Y3-Code-0.1.0-x64.zip.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.zip.blockmap",
+      "sha256": "77710f8271455960409c6361e74d8b800651e707170f4495b334b473fb3d08a8"
+    },
+    {
+      "name": "Y3-Code-arm64.AppImage",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-arm64.AppImage",
+      "sha256": "4e4afd0322377004880160913c53c43fb71b55b3068d10a0bbddf3dcce376ba5",
+      "target": "linux-arm64"
+    },
+    {
+      "name": "Y3-Code-x86_64.AppImage",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-x86_64.AppImage",
+      "sha256": "9ce8f523a6f4c1902d1189d049d3ff61dc026b2519b0b9b1dddadf5abacef48b",
+      "target": "linux-x64"
+    },
+    {
+      "name": "latest-linux-arm64.yml",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest-linux-arm64.yml",
+      "sha256": "5b6152728687fe56cc5e28c8125733124d633e794e90fb69aa1d00b8d9a29077"
+    },
+    {
+      "name": "latest-linux.yml",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest-linux.yml",
+      "sha256": "6f03f7791426c2efd8c11fa0e25d397d1c9bb4dd64171580fd6186b845739d1f"
+    },
+    {
+      "name": "latest-mac.yml",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest-mac.yml",
+      "sha256": "ac8b7132a42a6cc928c1d236c3fbf840885461c259d806bce5a4078ac7098ade"
+    },
+    {
+      "name": "latest.yml",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest.yml",
+      "sha256": "c42e8d1a9efea8bb611f9de10e0862c19334b1570599f90ba7008764c8ff520a"
+    }
+  ],
+  "catalog": {
+    "checked": 1798610651000,
+    "version": "v0.1.0",
+    "revision": "e2693474d6dc069b04e14585329af7768449f9e2",
+    "files": {
+      "mac-arm64": {
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.dmg"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.exe"
+      },
+      "mac-x64": {
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.dmg"
+      },
+      "windows-x64": {
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.exe"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-arm64.AppImage"
+      },
+      "linux-x64": {
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-x86_64.AppImage"
+      }
+    },
+    "android": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-android.apk"
+  }
+}

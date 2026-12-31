@@ -8,6 +8,17 @@ const { lang, path = '', title = labels[lang].title, description = labels[lang].
 const absolute = (url: string) => Astro.site ? new URL(url, Astro.site).href : url;
 const canonical = absolute(home(lang) + path);
 const poster = absolute(base + (lang === 'en' ? 'og-en.jpg' : 'og-zh.jpg'));
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Y3 Code',
+  description,
+  url: canonical,
+  applicationCategory: 'DeveloperApplication',
+  image: poster,
+  inLanguage: lang,
+  sameAs: 'https://github.com/yaoshining/y3code',
+};
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,6 +37,8 @@ const poster = absolute(base + (lang === 'en' ? 'og-en.jpg' : 'og-zh.jpg'));
   <meta property="og:image" content={poster}/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
+  <meta name="twitter:image" content={poster}/>
+  {!path && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
 </> : <meta name="robots" content="noindex" />}
 <meta property="og:site_name" content="Y3 Code"/>
 <meta property="og:title" content={title}/>

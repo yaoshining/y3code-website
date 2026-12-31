@@ -16,6 +16,11 @@ jobs:
       - run: node --test scripts/receive-release.test.mjs scripts/optional-build-hook.test.mjs
       - run: pnpm test
       - run: pnpm check
-      - run: pnpm build
+      - name: Verify public canonical pages and sitemap
+        run: pnpm build
+        env:
+          SITE_URL: https://y3code.softeehub.com
+      - name: Verify preview noindex and no sitemap
+        run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test tests/home.spec.ts --grep '安装指南和语言互链|过期包回退|正式版下载含 Android' --workers=1

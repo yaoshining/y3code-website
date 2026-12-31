@@ -1,13 +1,15 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
+import { fileURLToPath } from 'node:url';
+import { productionSite, verifySitemap } from './scripts/sitemap.mjs';
 
 const section = (folder, label, en, pages) => ({
   label, translations: { en },
   items: pages.map(page => 'docs/' + folder + '/' + page),
 });
 
-const site = process.env.SITE_URL;
+const site = productionSite(process.env);
 const base = process.env.EDGEONE_PREVIEW_ASSET_PREFIX;
 
 export default defineConfig({
@@ -53,6 +55,7 @@ export default defineConfig({
         MarkdownContent: './src/components/docs/PassThrough.astro',
       },
     }),
+    { name: 'public-sitemap-check', hooks: { 'astro:build:done': async ({ dir }) => { await verifySitemap(fileURLToPath(dir), site); } } },
   ],
   devToolbar: { enabled: false },
 });

@@ -37,7 +37,7 @@ pnpm preview
 
 | 环境变量 | 用途 |
 | --- | --- |
-| `SITE_URL` | 正式站点的完整源地址，含协议。由 Astro 配置在构建时从进程环境读取，生成 canonical、双语 hreflang、分享图绝对地址与站点地图。预览环境留空，页面标记为 noindex。 |
+| `SITE_URL` | 正式站点的完整源地址，含协议。由 Astro 配置在构建时从进程环境读取，生成 canonical、双语 hreflang、分享图绝对地址与站点地图。仅在 EdgeOne Production 环境设置为 `https://y3code.softeehub.com`，Preview 留空，页面标记为 noindex。平台子路径预览即使误传 SITE_URL 也仍为 noindex。Starlight 正式构建输出 `/sitemap-index.xml`，构建门禁检查该站点地图与真实 canonical 页面一致，预览不得输出站点地图。 |
 | `PUBLIC_CHRISTMAS` | 默认为 `true`。设为 `false` 恢复常规官网和文档，工作台回到首屏。 |
 | `PUBLIC_SNOWFALL` | 默认为 `true`。设为 `false` 只关闭圣诞首屏飘雪和雪花按钮。 |
 | `PUBLIC_CODEY_URL` | Codey 官网的 HTTPS 根地址，默认 `https://codey.softeehub.com/`。配置指南中的安装链接指向官网的 `install/` 页面。 |

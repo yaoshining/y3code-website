@@ -34,152 +34,152 @@
       "scheme": "android-release-keystore",
       "osTrusted": false,
       "certSha256": "676ea775924678e003df00b5f4ba17bbe9ecc16afbf9aa851f01e3c4cdfa2e26",
-      "versionCode": 1000001000
+      "versionCode": 1000001018
     }
   },
-  "tag": "v0.1.0",
-  "version": "0.1.0",
-  "revision": "e2693474d6dc069b04e14585329af7768449f9e2",
-  "publishedAt": "2026-12-30T06:04:11Z",
-  "releaseUrl": "https://github.com/yaoshining/y3code/releases/tag/v0.1.0",
-  "notesMarkdown": "- Y3 Code 首次正式发布。提供 macOS（Intel/Apple Silicon）、Windows 和 Linux 的 x64/ARM64 安装包，以及 Android APK。\n- 下载页提供发布说明、平台安装包及 SHA-256 校验。桌面正式版本自此按语义化版本更新。\n- 已装较高版本号的开发预览版（如 0.1.16）不会被自动降级到 0.1.0。请先保留现有版本及数据；应用数据兼容性未验证，不要直接覆盖或清空数据。\n\n- 本次采用开源项目本地签名：macOS ad-hoc（未经 Apple 公证）、Windows 项目自签名，Android 专用正式签名；系统首次安装可能提示确认。请从官方下载并核对 SHA-256。受管理设备请遵循管理员的安全策略。旧 Android debug APK 与正式签名不同，无法覆盖安装；先备份配置及确认可重新配对，再自行迁移。\n",
+  "tag": "v0.1.18",
+  "version": "0.1.18",
+  "revision": "8ad7cb413e83d27217e93642e8421036a276f347",
+  "publishedAt": "2026-12-31T19:19:42Z",
+  "releaseUrl": "https://github.com/yaoshining/y3code/releases/tag/v0.1.18",
+  "notesMarkdown": "- 同步上游 T3 Code v0.1.18，保留 Y3 的多项目、多会话、Codey 集成及跨设备远程工作台。\n- 默认工作台不再包含实验性的内置 Bot 子系统；常规会话、远程连接与项目工作方式继续保留。\n- 修复 MCP 任务事件订阅，支持对已授权关联环境中的指定会话接收任务结束与审批生命周期事件；保留原有权限校验和撤权机制。\n- MacBook 与 iMac 的开发预览升级已进行真实远程通知验收；本版继续通过正式质量门禁和平台打包验证。\n- 本次沿用开源项目本地签名政策：macOS ad-hoc（未经 Apple 公证）、Windows 项目自签名，Android 专用正式签名。请从官方下载并核对 SHA-256。旧 Android debug APK 与正式签名不同，无法覆盖安装；迁移前先备份配置并确认可重新配对。\n",
   "assets": [
     {
-      "name": "Y3-Code-0.1.0-amd64.deb",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-amd64.deb",
-      "sha256": "23664ad6924afe85199995e153cdd6f7270e9c5dd02e5050d46671b72725a40c"
+      "name": "Y3-Code-0.1.18-amd64.deb",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-amd64.deb",
+      "sha256": "4ddc442a1f1c87baf807b97b01fa87c60ce0f6d4687d478e99bac10d31fdff31"
     },
     {
-      "name": "Y3-Code-0.1.0-android.apk",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-android.apk",
-      "sha256": "a2042bc76e1a4464008c5697c36e13a7a2fa3c2467021adec2f5e75327175fdd"
+      "name": "Y3-Code-0.1.18-android.apk",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-android.apk",
+      "sha256": "c75d45b20e5d883155b542ca2018aa14e18325744ec70e89d6069ea852e703e6"
     },
     {
-      "name": "Y3-Code-0.1.0-arm64.deb",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.deb",
-      "sha256": "2ed107928f196fd89bd45ccd167479fab35b175d8fcaa8a0ccee580b409d71b3"
+      "name": "Y3-Code-0.1.18-arm64.deb",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.deb",
+      "sha256": "a6bd4f5a49baf88678ac40042377cc0c62147a2db4f642fba281201260109e0b"
     },
     {
-      "name": "Y3-Code-0.1.0-arm64.dmg",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.dmg",
-      "sha256": "540c453b3b6d276f82a2c95a7fd6e35efea95a235623b2d14d8e766127d9074b",
+      "name": "Y3-Code-0.1.18-arm64.dmg",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.dmg",
+      "sha256": "250209a413e3b86fc21d3be535e749648fef63af9322560daaf0d6d446de2a55",
       "target": "mac-arm64"
     },
     {
-      "name": "Y3-Code-0.1.0-arm64.dmg.blockmap",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.dmg.blockmap",
-      "sha256": "f0040e8084fdca4db6c42735fc972018bb417a8bf3c8548bf59daa1703456c47"
+      "name": "Y3-Code-0.1.18-arm64.dmg.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.dmg.blockmap",
+      "sha256": "4e1cdfd2a1f1c2ff5b102d0de7b9aff39049b0043608485822bc0fb1ba637a96"
     },
     {
-      "name": "Y3-Code-0.1.0-arm64.exe",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.exe",
-      "sha256": "4d1f1fdf4aff603f4bf8fc3710f1c4436c794ab679e37e27411749c779eaa23a",
+      "name": "Y3-Code-0.1.18-arm64.exe",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.exe",
+      "sha256": "b3a6da5744ee2380cbbe486ba58926acb2e254f87a0ef1e9d9a9482c55d0cf05",
       "target": "windows-arm64"
     },
     {
-      "name": "Y3-Code-0.1.0-arm64.exe.blockmap",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.exe.blockmap",
-      "sha256": "d0178f8b84aaa1e914f7e1e475a72a348ae191bb981e06c2bf19290d3847f112"
+      "name": "Y3-Code-0.1.18-arm64.exe.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.exe.blockmap",
+      "sha256": "58cada773bf4da41050bf88111612753b33e70f3264c933d09d1a80102a41b62"
     },
     {
-      "name": "Y3-Code-0.1.0-arm64.zip",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.zip",
-      "sha256": "853f6582a9c33d851f0501e3ebdb22fd993a6bf8f0f4489b421b8bc6e3967919"
+      "name": "Y3-Code-0.1.18-arm64.zip",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.zip",
+      "sha256": "87b9591acd7b08fb556c88d75824fc6369912a81e1efe3af489e772963468032"
     },
     {
-      "name": "Y3-Code-0.1.0-arm64.zip.blockmap",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.zip.blockmap",
-      "sha256": "7b12bd1bb314b4ce809db4966b58d4415de061f339ddb9f5f33b976b63372683"
+      "name": "Y3-Code-0.1.18-arm64.zip.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.zip.blockmap",
+      "sha256": "269b7a3dd8609737e780c40b50cfcbf105ae3f9456aeaab44fe6e5f342947245"
     },
     {
-      "name": "Y3-Code-0.1.0-x64.dmg",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.dmg",
-      "sha256": "b74cddd1aa87bb5d36bd1a128878a046dd48af78901a9f981677ce30697cb444",
+      "name": "Y3-Code-0.1.18-x64.dmg",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.dmg",
+      "sha256": "cf2ac2c41e85563c6f16fb2f0c72c2a69382d8e62e4477a5b30bba178bc01af4",
       "target": "mac-x64"
     },
     {
-      "name": "Y3-Code-0.1.0-x64.dmg.blockmap",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.dmg.blockmap",
-      "sha256": "cacc40215939ed99ba598df80752f77e2d33dc94ea7c8d6070d91b9902e5d692"
+      "name": "Y3-Code-0.1.18-x64.dmg.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.dmg.blockmap",
+      "sha256": "7b9c26a3b90cbdb599917389035ba8882543a95693ed0423b8f580dc0fd59593"
     },
     {
-      "name": "Y3-Code-0.1.0-x64.exe",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.exe",
-      "sha256": "3f72fa25f5715509f4c23fd24398892d8bf44bdb8afb022c786000357cd4492e",
+      "name": "Y3-Code-0.1.18-x64.exe",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.exe",
+      "sha256": "6aa376561469308088b7781d5a028a80c1e8f7459c3f040d8d1c5746575a7171",
       "target": "windows-x64"
     },
     {
-      "name": "Y3-Code-0.1.0-x64.exe.blockmap",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.exe.blockmap",
-      "sha256": "917f0576b77f14107b2c61994fe827306e3e6e0fe3fe9fee3d76dc5e61174737"
+      "name": "Y3-Code-0.1.18-x64.exe.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.exe.blockmap",
+      "sha256": "a99cf21d0d720f8000fc76dafffb87fa121e872f747f0679f09cf2caf088fa9f"
     },
     {
-      "name": "Y3-Code-0.1.0-x64.zip",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.zip",
-      "sha256": "27e4f94f01f5cd683141cf19072137ab0eb2fc3c4fb1756ca1b49e8603b9b9b3"
+      "name": "Y3-Code-0.1.18-x64.zip",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.zip",
+      "sha256": "8fe0a200208dc5a1b6d9569d129fc3e573d0fe8a17bd80b7dc4394573767b6d5"
     },
     {
-      "name": "Y3-Code-0.1.0-x64.zip.blockmap",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.zip.blockmap",
-      "sha256": "77710f8271455960409c6361e74d8b800651e707170f4495b334b473fb3d08a8"
+      "name": "Y3-Code-0.1.18-x64.zip.blockmap",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.zip.blockmap",
+      "sha256": "7640079d0ffe812d37f9ca66640e7d4c65fa7b9292a5b9eaa8e3856e0ae9a092"
     },
     {
       "name": "Y3-Code-arm64.AppImage",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-arm64.AppImage",
-      "sha256": "4e4afd0322377004880160913c53c43fb71b55b3068d10a0bbddf3dcce376ba5",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-arm64.AppImage",
+      "sha256": "c8905c78b5706c5b12137ec57d207dca4b0de45aac53725222281d2f1eb8250b",
       "target": "linux-arm64"
     },
     {
       "name": "Y3-Code-x86_64.AppImage",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-x86_64.AppImage",
-      "sha256": "9ce8f523a6f4c1902d1189d049d3ff61dc026b2519b0b9b1dddadf5abacef48b",
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-x86_64.AppImage",
+      "sha256": "0c875501be11c2ff341cb5f5f02d2fa9e9cca3955e2029a70bbd1c759ad366cb",
       "target": "linux-x64"
     },
     {
       "name": "latest-linux-arm64.yml",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest-linux-arm64.yml",
-      "sha256": "5b6152728687fe56cc5e28c8125733124d633e794e90fb69aa1d00b8d9a29077"
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/latest-linux-arm64.yml",
+      "sha256": "9a16e280e03d725343987a2a04fd62438fb05ed97e87fc79ef0c938c65bc6f2d"
     },
     {
       "name": "latest-linux.yml",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest-linux.yml",
-      "sha256": "6f03f7791426c2efd8c11fa0e25d397d1c9bb4dd64171580fd6186b845739d1f"
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/latest-linux.yml",
+      "sha256": "ad9a6e1086e47c64c4bf9a3c135cfab544105e50f89615a0bd9d63368007493c"
     },
     {
       "name": "latest-mac.yml",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest-mac.yml",
-      "sha256": "ac8b7132a42a6cc928c1d236c3fbf840885461c259d806bce5a4078ac7098ade"
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/latest-mac.yml",
+      "sha256": "b809086d85ac16b1b6a73eb29f9e6c91b105e3deb64a05a9fd7bfe0880c97e6b"
     },
     {
       "name": "latest.yml",
-      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/latest.yml",
-      "sha256": "c42e8d1a9efea8bb611f9de10e0862c19334b1570599f90ba7008764c8ff520a"
+      "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/latest.yml",
+      "sha256": "a4440871d6c13468d27aa8614f39770d06c5a598674bfaf5e9d1dba63f77d960"
     }
   ],
   "catalog": {
-    "checked": 1798610651000,
-    "version": "v0.1.0",
-    "revision": "e2693474d6dc069b04e14585329af7768449f9e2",
+    "checked": 1798744782000,
+    "version": "v0.1.18",
+    "revision": "8ad7cb413e83d27217e93642e8421036a276f347",
     "files": {
       "mac-arm64": {
-        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.dmg"
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.dmg"
       },
       "windows-arm64": {
-        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-arm64.exe"
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-arm64.exe"
       },
       "mac-x64": {
-        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.dmg"
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.dmg"
       },
       "windows-x64": {
-        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-x64.exe"
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-x64.exe"
       },
       "linux-arm64": {
-        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-arm64.AppImage"
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-arm64.AppImage"
       },
       "linux-x64": {
-        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-x86_64.AppImage"
+        "url": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-x86_64.AppImage"
       }
     },
-    "android": "https://github.com/yaoshining/y3code/releases/download/v0.1.0/Y3-Code-0.1.0-android.apk"
+    "android": "https://github.com/yaoshining/y3code/releases/download/v0.1.18/Y3-Code-0.1.18-android.apk"
   }
 }
